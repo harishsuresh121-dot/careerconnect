@@ -1,0 +1,47 @@
+package servlet;
+
+import javax.servlet.*;
+import javax.servlet.http.*;
+import java.io.*;
+import java.sql.*;
+
+public class DeletePostServlet extends HttpServlet {
+    private static final long serialVersionUID = 1L;
+
+    protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        
+        HttpSession session = req.getSession(false);
+        if (session == null) {
+            res.sendRedirect("login.html");
+            return;
+        }
+
+        int myId = (Integer) session.getAttribute("userid");
+        int postId = Integer.parseInt(req.getParameter("postId"));
+
+        try {
+            Connection con = DBConnection.getConnection();
+            
+            
+            String sql = "DELETE FROM POSTS WHERE POST_ID = ? AND USER_ID = ?";
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, postId);
+            ps.setInt(2, myId);
+            
+            int rowsAffected = ps.executeUpdate();
+
+            if (rowsAffected > 0) {
+                
+                res.sendRedirect("ViewFeedServlet");
+            } else {
+                
+                res.setContentType("text/html");
+               
+                res.getWriter().println("<script>alert('You cannot delete this post.'); window.location='ViewFeedServlet';</script>");
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}

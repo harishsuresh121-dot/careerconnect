@@ -1,0 +1,90 @@
+package servlet;
+
+import javax.servlet.*;
+import javax.servlet.http.*;
+import java.io.*;
+import java.sql.*;
+
+public class ViewConnectionsServlet extends HttpServlet {
+    /**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        res.setContentType("text/html");
+        PrintWriter out = res.getWriter();
+
+        HttpSession session = req.getSession(false);
+        if (session == null) { res.sendRedirect("login.html"); return; }
+
+        int userid = (Integer) session.getAttribute("userid");
+
+        out.println("<html><head><title>My Connections</title>");
+        out.println("<style>");
+        out.println("body{font-family:Arial;background:#f3f2f;margin:0;}");
+        out.println(".navbar{background:#0073b1;padding:15px;color:white;display:flex;justify-content:space-between;align-items:center;}");
+        out.println(".navbar a{color:white;text-decoration:none;margin-left:15px;}");
+        out.println(".container{max-width:500px;margin:50px auto;background:white;padding:20px;border-radius:8px;box-shadow:0 0 10px #ccc;}");
+        out.println(".conn-card{padding:15px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;}");
+        out.println(".conn-info h3{margin:0;color:#333;font-size:16px;}");
+        out.println(".conn-info p{margin:0;color:#666;font-size:12px;}");
+        // Style for the clickable name
+        out.println(".view-link{color:#0073b1;text-decoration:none;cursor:pointer;}");
+        out.println(".view-link:hover{text-decoration:underline;}");
+        out.println(".btn-chat{background:#0073b1;color:white;padding:5px 15px;text-decoration:none;border-radius:20px;font-size:12px;}");
+        out.println("</style></head><body>");
+
+        // Navbar
+        out.println("<div class='navbar'><h2>CareerConnect</h2><div><a href='DashboardServlet'>My Profile</a><a href='LogoutServlet'>Sign Out</a></div></div>");
+
+        out.println("<div class='container'>");
+        out.println("<h2 style='text-align:center;color:#333;margin-bottom:20px;'> My Connections</h2>");
+
+        try {
+            Connection con = DBConnection.getConnection();
+
+            String sql = "SELECT U.NAME, U.USER_ID FROM CONNECTIONS C " +
+                         "JOIN USERS U ON " +
+                         "(CASE WHEN C.SENDER_ID = ? THEN C.RECEIVER_ID ELSE C.SENDER_ID END) = U.USER_ID " +
+                         "WHERE (C.SENDER_ID = ? OR C.RECEIVER_ID = ?) AND C.STATUS='ACCEPTED'";
+
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, userid);
+            ps.setInt(2, userid);
+            ps.setInt(3, userid);
+
+            ResultSet rs = ps.executeQuery();
+
+            boolean hasConn = false;
+            while(rs.next()) {
+                hasConn = true;
+                String name = rs.getString("NAME");
+                int userId = rs.getInt("USER_ID");
+
+                out.println("<div class='conn-card'>");
+                out.println("<div class='conn-info'>");
+                
+                // FIX: Name is now the clickable link
+                out.println("<h3><a class='view-link' href='ViewUserProfileServlet?userId=" + userId + "'>" + name + "</a></h3>");
+                
+                // ID is just plain text
+                out.println("<p>User ID: " + userId + "</p>");
+                
+                out.println("</div>");
+                out.println("<a class='btn-chat' href='ChatServlet?receiverId=" + userId + "'>Chat</a>");
+                out.println("</div>");
+            }
+
+            if(!hasConn) {
+                out.println("<p style='text-align:center;color:#888;'>No connections yet.</p>");
+            }
+
+        } catch (Exception e) {
+            out.println("<p style='color:red;text-align:center;'>Error: " + e.getMessage() + "</p>");
+        }
+
+        out.println("<br><a href='dashboard.html' style='display:block;text-align:center;color:#0073b1;font-weight:bold;'>Back to Dashboard</a>");
+        out.println("</div></body></html>");
+    }
+}

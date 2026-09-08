@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Messaging | CareerConnect</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/chat.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="main-wrapper">
+    <div class="messenger-container">
+      <!-- 1. LEFT CONVERSATIONS LIST -->
+      <aside class="chat-sidebar">
+        <div class="chat-sidebar-header">
+          <h3 style="font-size: 16px; font-weight: 700;">Messaging</h3>
+        </div>
+        <ul class="chat-thread-list" id="chatThreadList">
+          <li style="padding:20px;text-align:center;color:var(--text-muted);">Loading conversations...</li>
+        </ul>
+      </aside>
+
+      <!-- 2. ACTIVE CHAT PANEL -->
+      <section class="chat-main-panel">
+        <header class="chat-window-header">
+          <div class="chat-header-user">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" 
+                 id="chatHeaderAvatar" class="thread-avatar" alt="Avatar" onerror="this.src='https://via.placeholder.com/44?text=User'" />
+            <div>
+              <h4 id="chatHeaderTitle" style="font-size: 15px; font-weight: 700; color: var(--text-main);">Select a conversation</h4>
+              <p id="chatHeaderHeadline" style="font-size: 11.5px; color: var(--text-muted);">CareerConnect Messenger</p>
+            </div>
+          </div>
+        </header>
+
+        <div class="chat-window-body" id="chatMessagesBody">
+          <div style="text-align:center;padding:40px;color:var(--text-muted);">
+            <i class="fa-solid fa-comments" style="font-size:36px;color:var(--primary);margin-bottom:10px;"></i>
+            <p>Select a contact on the left to start chatting</p>
+          </div>
+        </div>
+
+        <footer class="chat-window-footer">
+          <form id="chatComposerForm">
+            <div class="chat-composer-row">
+              <label for="chatFileInput" class="chat-file-label" title="Attach Image">
+                <i class="fa-regular fa-image"></i>
+              </label>
+              <input type="file" id="chatFileInput" accept="image/*" style="display:none;" />
+              <input type="text" id="chatTextInput" class="chat-text-input" placeholder="Write a message..." autocomplete="off" />
+              <button type="submit" class="btn btn-primary" style="padding:10px 20px;">
+                <i class="fa-solid fa-paper-plane"></i> Send
+              </button>
+            </div>
+          </form>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script src="js/chat.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await App.init({ requireAuth: true });
+      const params = new URLSearchParams(window.location.search);
+      const receiverId = params.get('receiverId');
+      await Chat.init(receiverId ? parseInt(receiverId) : null);
+    });
+  </script>
+</body>
+</html>

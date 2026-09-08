@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings | Intelligent Pesticide System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+    <script src="https://kit.fontawesome.com/a4ed9f4305.js" crossorigin="anonymous"></script>
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+          <div>
+            <h2>Settings</h2>
+            <p>Device and profile configuration</p>
+          </div>
+        </div>
+        <nav class="nav-list">
+          <a class="nav-item" href="{{ url_for('user_dashboard') if 'user' in session else url_for('admin_dashboard') }}"><i class="fa-solid fa-house"></i> Dashboard</a>
+          <a class="nav-item" href="{{ url_for('live_detection') }}"><i class="fa-solid fa-camera"></i> Live Detection</a>
+          <a class="nav-item" href="{{ url_for('history') }}"><i class="fa-solid fa-history"></i> History</a>
+          <a class="nav-item active" href="{{ url_for('settings') }}"><i class="fa-solid fa-gear"></i> Settings</a>
+          {% if 'admin' in session %}
+            <a class="nav-item" href="{{ url_for('admin_profile') }}"><i class="fa-solid fa-user"></i> Profile</a>
+          {% else %}
+            <a class="nav-item" href="{{ url_for('profile') }}"><i class="fa-solid fa-user"></i> Profile</a>
+          {% endif %}
+        </nav>
+        <a class="logout-button" href="{{ url_for('logout') }}"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+      </aside>
+
+      <main class="main-panel">
+        <header class="top-bar">
+          <div>
+            <h1>Settings</h1>
+            <p>Review your ESP32 device endpoint and live camera source.</p>
+          </div>
+        </header>
+
+        <section class="dashboard-overview">
+          <div class="metrics-grid" style="grid-template-columns: 1fr; gap: 18px;">
+            <article class="metric-card">
+              <span>ESP32 Device URL</span>
+              <strong>{{ esp32_url or 'Not configured' }}</strong>
+            </article>
+            <article class="metric-card">
+              <span>ESP32 Camera URL</span>
+              <strong>{{ esp32_cam_url or 'Not configured' }}</strong>
+            </article>
+          </div>
+        </section>
+
+        <section class="dashboard-grid" style="grid-template-columns: 1fr; gap: 18px;">
+          <article class="data-card">
+            <h3>How to connect</h3>
+            <p>Update <code>config.py</code> with your ESP32 endpoints and restart the Flask app.</p>
+            <ul>
+              <li><strong>ESP32_URL</strong> should point to your device control API base URL.</li>
+              <li><strong>ESP32_CAM_URL</strong> should point to the camera stream or snapshot endpoint.</li>
+            </ul>
+          </article>
+
+          <article class="data-card">
+            <h3>Next steps</h3>
+            <p>Once configured, check the live feed and pump control on the dashboard.</p>
+            <p>If the stream does not load, verify the ESP32 is on the same network and the URL is reachable in your browser.</p>
+          </article>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

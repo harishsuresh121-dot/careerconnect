@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Login | Intelligent Pesticide System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/user_login.css') }}" />
+    <script src="https://kit.fontawesome.com/a4ed9f4305.js" crossorigin="anonymous"></script>
+  </head>
+  <body>
+    <div class="login-shell">
+      <div class="login-card glass-card">
+        <div class="header-panel">
+          <h1>Welcome Back</h1>
+          <p>Access your smart farm dashboard and AI detection tools.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-wrapper">
+              {% for category, message in messages %}
+                <div class="flash-message {{ category }}">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form id="loginForm" method="post" action="{{ url_for('login') }}" novalidate>
+          <div class="field-row">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" placeholder="Your username" required />
+          </div>
+
+          <div class="field-row password-row">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter password" required />
+            <button type="button" class="password-toggle" aria-label="Toggle password visibility">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+
+          <div class="options-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="rememberMe" name="rememberMe" /> Remember Me
+            </label>
+            <a class="link-text" href="{{ url_for('forgot_password') }}">Forgot Password?</a>
+          </div>
+
+          <button type="submit" class="primary-btn">Login</button>
+
+          <div class="login-actions">
+            <p class="small-link">
+              New to the platform? <a href="{{ url_for('register') }}">Register</a>
+            </p>
+            <p class="small-link">
+              Choose login type: <a href="{{ url_for('home') }}">User/Admin</a>
+            </p>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/user_login.js') }}"></script>
+  </body>
+</html>

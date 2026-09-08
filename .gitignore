@@ -1,0 +1,24 @@
+# Compiled Java Binaries & Build Output
+bin/
+target/
+*.class
+
+# Temporary Test Files & Session Cookies
+cookies.txt
+*.log
+
+# IDE & Editor Metadata
+.idea/
+.vscode/
+*.iml
+.project
+.classpath
+.settings/
+
+# OS-specific files
+Thumbs.db
+.DS_Store
+
+# Local Database Test Runtime Files (keep SQL scripts in db/)
+db/*.mv.db
+db/*.trace.db

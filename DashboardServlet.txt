@@ -1,0 +1,174 @@
+package servlet;
+
+import javax.servlet.*;
+import javax.servlet.http.*;
+import java.io.*;
+import java.sql.*;
+
+public class DashboardServlet extends HttpServlet {
+    /**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        res.setContentType("text/html");
+        PrintWriter out = res.getWriter();
+        
+        HttpSession session = req.getSession(false);
+        if(session == null) {
+            res.sendRedirect("login.html");
+            return;
+        }
+        
+        int userid = (Integer) session.getAttribute("userid");
+        String userName = (String) session.getAttribute("username");
+
+        out.println("<html><head><title>My Profile</title>");
+        out.println("<style>");
+        out.println("body{font-family:Arial;background:#f3f2f;margin:0;}");
+        out.println(".navbar{background:#0073b1;padding:15px;color:white;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;}");
+        out.println(".navbar h2{margin:0;font-size:20px;}");
+        out.println(".navbar a{color:white;text-decoration:none;margin-left:15px;}");
+        out.println(".container{max-width:600px;margin:20px auto;padding:20px;}");
+        
+        // Profile Card Styles
+        out.println(".profile-card{background:white;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,0.08);overflow:hidden;text-align:center;margin-bottom:20px;}");
+        out.println(".profile-header{height:80px;background:#0073b1;width:100%;}");
+        out.println(".profile-body{padding:20px;position:relative;}");
+        out.println(".dp-circle{width:100px;height:100px;border-radius:50%;background:#ddd;object-fit:cover;margin-top:-50px;border:4px solid white;}");
+        out.println(".user-name{font-size:22px;font-weight:600;color:#333;margin-top:10px;}");
+        out.println(".user-bio{font-size:14px;color:#666;margin-top:5px;}");
+        out.println(".user-loc{font-size:13px;color:#888;margin-top:5px;}");
+        out.println(".upload-form{margin-top:15px;}");
+        out.println(".upload-btn{cursor:pointer;padding:6px 12px;background:#0073b1;color:white;border:none;border-radius:15px;font-size:12px;margin-left:5px;}");
+        
+        // Stats Styles
+        out.println(".stats-row{display:flex;justify-content:center;gap:40px;margin:20px 0;border-top:1px solid #eee;border-bottom:1px solid #eee;padding:15px 0;}");
+        out.println(".stat-item h3{margin:0;color:#0073b1;font-size:20px;}");
+        out.println(".stat-item p{margin:0;color:#666;font-size:12px;text-transform:uppercase;}");
+        
+        // Skills Styles
+        out.println(".skills-box{text-align:left;padding:15px;background:#f9f9f9;margin:20px;border-radius:8px;}");
+        out.println(".skills-title{font-size:14px;font-weight:600;color:#555;margin-bottom:10px;}");
+        out.println(".skill-tag{display:inline-block;background:white;color:#0073b1;padding:5px 12px;border-radius:15px;font-size:12px;margin:3px;border:1px solid #e0e0e0;}");
+        
+        // Activity Styles
+        out.println(".activity-card{background:white;padding:20px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,0.08);}");
+        out.println(".section-title{font-size:18px;font-weight:600;color:#333;margin-bottom:15px;}");
+        out.println(".post-item{background:#f9f9f9;padding:10px;margin-bottom:10px;border-left:3px solid #0073b1;border-radius:4px;text-align:left;}");
+        
+        // Back Link Style
+        out.println(".back-link{display:block;text-align:center;margin-top:20px;color:#0073b1;font-weight:bold;text-decoration:none;}");
+        
+        out.println("</style></head><body>");
+
+        // --- NAVBAR ---
+        out.println("<div class='navbar'>");
+        out.println("<h2>CareerConnect</h2>");
+        out.println("<div>");
+        out.println("<a href='DashboardServlet'>My Profile</a>");
+        out.println("<a href='LogoutServlet'>Sign Out</a>");
+        out.println("</div></div>");
+
+        out.println("<div class='container'>");
+        
+        try {
+            Connection con = DBConnection.getConnection();
+
+            // 1. Fetch Profile Data
+            String bio = "", location = "", imageName = "";
+            PreparedStatement ps1 = con.prepareStatement("SELECT * FROM PROFILE WHERE USER_ID=?");
+            ps1.setInt(1, userid);
+            ResultSet rs1 = ps1.executeQuery();
+            if(rs1.next()) {
+                bio = rs1.getString("BIO");
+                location = rs1.getString("LOCATION");
+                imageName = rs1.getString("IMAGE");
+            }
+            
+            // 2. Count Stats
+            int connCount = 0;
+            PreparedStatement psConn = con.prepareStatement("SELECT COUNT(*) FROM CONNECTIONS WHERE (SENDER_ID=? OR RECEIVER_ID=?) AND STATUS='ACCEPTED'");
+            psConn.setInt(1, userid); psConn.setInt(2, userid);
+            ResultSet rsConn = psConn.executeQuery();
+            if(rsConn.next()) connCount = rsConn.getInt(1);
+
+            int skillCount = 0;
+            PreparedStatement psSkillCnt = con.prepareStatement("SELECT COUNT(*) FROM USER_SKILLS WHERE USER_ID=?");
+            psSkillCnt.setInt(1, userid);
+            ResultSet rsSkillCnt = psSkillCnt.executeQuery();
+            if(rsSkillCnt.next()) skillCount = rsSkillCnt.getInt(1);
+
+            // --- DISPLAY PROFILE CARD ---
+            out.println("<div class='profile-card'>");
+            out.println("<div class='profile-header'></div>");
+            out.println("<div class='profile-body'>");
+            
+            if(imageName != null && !imageName.isEmpty()) {
+                out.println("<img src='images/" + imageName + "' class='dp-circle' alt='Profile Pic'>");
+            } else {
+                out.println("<img src='https://via.placeholder.com/100?text=User' class='dp-circle' alt='No Pic'>");
+            }
+            
+            out.println("<div class='user-name'>" + userName + "</div>");
+            out.println("<div class='user-bio'>" + (bio != null ? bio : "") + "</div>");
+            
+            // FIX: Removed Emoji to prevent question mark symbol
+            out.println("<div class='user-loc'>Location: " + (location != null ? location : "Not Set") + "</div>");
+            
+            out.println("<form class='upload-form' action='UpdateDPServlet' method='post' enctype='multipart/form-data'>");
+            out.println("<input type='file' name='photo' style='font-size:12px;' required>");
+            out.println("<button type='submit' class='upload-btn'>Upload Photo</button>");
+            out.println("</form>");
+
+            out.println("<div class='stats-row'>");
+            out.println("<div class='stat-item'><h3>" + connCount + "</h3><p>CONNECTIONS</p></div>");
+            out.println("<div class='stat-item'><h3>" + skillCount + "</h3><p>SKILLS</p></div>");
+            out.println("</div>");
+
+            out.println("<div class='skills-box'>");
+            out.println("<div class='skills-title'>Top Skills</div>");
+            PreparedStatement psSkills = con.prepareStatement("SELECT S.SKILL_NAME FROM USER_SKILLS US JOIN SKILLS S ON US.SKILL_ID=S.SKILL_ID WHERE US.USER_ID=?");
+            psSkills.setInt(1, userid);
+            ResultSet rsSkills = psSkills.executeQuery();
+            boolean hasSkills = false;
+            while(rsSkills.next()) {
+                hasSkills = true;
+                out.println("<span class='skill-tag'>" + rsSkills.getString("SKILL_NAME") + "</span>");
+            }
+            if(!hasSkills) out.println("<p style='color:#888;font-size:13px;'>No skills added yet.</p>");
+            out.println("</div>");
+            out.println("</div>"); // End profile-body
+            out.println("</div>"); // End profile-card
+
+            // --- ACTIVITY SECTION ---
+            out.println("<div class='activity-card'>");
+            out.println("<div class='section-title'>My Activity</div>");
+            
+            PreparedStatement psPosts = con.prepareStatement("SELECT * FROM POSTS WHERE USER_ID=? ORDER BY POST_DATE DESC");
+            psPosts.setInt(1, userid);
+            ResultSet rsPosts = psPosts.executeQuery();
+            
+            boolean hasPosts = false;
+            while(rsPosts.next()) {
+                hasPosts = true;
+                out.println("<div class='post-item'>");
+                out.println("<p style='margin:0;color:#333;'>" + rsPosts.getString("CONTENT") + "</p>");
+                out.println("<small style='color:#888;'>" + rsPosts.getDate("POST_DATE") + "</small>");
+                out.println("</div>");
+            }
+            if(!hasPosts) out.println("<p style='color:#888;text-align:center;'>No posts yet.</p>");
+            out.println("</div>");
+
+        } catch (Exception e) {
+            out.println("<div style='color:red;padding:20px;background:white;border-radius:8px;'>Error: " + e.getMessage() + "</div>");
+            e.printStackTrace();
+        }
+
+        // --- BACK TO DASHBOARD LINK ---
+        out.println("<a href='dashboard.html' class='back-link'>Back to Dashboard</a>");
+        
+        out.println("</div></body></html>");
+    }
+}

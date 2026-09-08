@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Dashboard | Intelligent Pesticide System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+    <script src="https://kit.fontawesome.com/a4ed9f4305.js" crossorigin="anonymous"></script>
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-icon"><i class="fa-solid fa-leaf"></i></div>
+          <div>
+            <h2>AgroGuardAI</h2>
+            <p>Intelligent Pesticide Sprinkling</p>
+          </div>
+        </div>
+        <nav class="nav-list">
+          <a class="nav-item active" href="{{ url_for('user_dashboard') }}"><i class="fa-solid fa-house"></i> Dashboard</a>
+          <a class="nav-item" href="{{ url_for('live_detection') }}"><i class="fa-solid fa-camera"></i> Live Detection</a>
+          <a class="nav-item" href="{{ url_for('history') }}"><i class="fa-solid fa-history"></i> History</a>
+          <a class="nav-item" href="{{ url_for('settings') }}"><i class="fa-solid fa-gear"></i> Settings</a>
+          <a class="nav-item" href="{{ url_for('profile') }}"><i class="fa-solid fa-user"></i> Profile</a>
+        </nav>
+        <a class="logout-button" href="{{ url_for('logout') }}"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+      </aside>
+
+      <main class="main-panel">
+        <header class="top-bar">
+          <div>
+            <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+              <div>
+                <h1>Welcome, {{ session.fullname }}</h1>
+                <p>AI-powered crop monitoring with ESP32 pump control.</p>
+              </div>
+              <div style="margin-left:auto;text-align:right;min-width:180px;">
+                <div id="liveDate" style="font-weight:700"></div>
+                <div id="liveDay" style="font-size:0.95rem;color:#476b53"></div>
+              </div>
+            </div>
+          </div>
+          <div class="status-pill success"><i class="fa-solid fa-circle-check"></i> Systems Normal</div>
+        </header>
+
+        <section class="dashboard-overview">
+          <div class="metrics-grid">
+            <article class="metric-card">
+              <span>Healthy Plants</span>
+              <strong>{{ metrics.healthy_plants }}</strong>
+            </article>
+            <article class="metric-card">
+              <span>Diseased Plants</span>
+              <strong>{{ metrics.diseased_plants }}</strong>
+            </article>
+            <article class="metric-card">
+              <span>Today&apos;s Detections</span>
+              <strong>{{ metrics.today_detections }}</strong>
+            </article>
+            <article class="metric-card">
+              <span>Pesticide Saved</span>
+              <strong>{{ metrics.pesticide_saved }}</strong>
+            </article>
+          </div>
+        </section>
+
+        <section class="detection-grid">
+          <article class="summary-card result-card">
+            <div class="card-header">
+              <h3>Detection Result</h3>
+              <span>Latest disease and spray advice.</span>
+            </div>
+            <div class="result-grid">
+              <div class="result-item">
+                <span>Disease</span>
+                <strong id="diseaseName">-</strong>
+              </div>
+              <div class="result-item">
+                <span>Infection</span>
+                <strong id="infectionLevel">-</strong>
+              </div>
+              <div class="result-item">
+                <span>Confidence</span>
+                <strong id="confidenceScore">-</strong>
+              </div>
+              <div class="result-item">
+                <span>Spray</span>
+                <strong id="sprayStatus">-</strong>
+              </div>
+            </div>
+            <div class="recommendation-box" id="recommendationBox">
+              <h4>AI Recommendation</h4>
+              <p>Capture an image to get the latest recommendation.</p>
+            </div>
+          </article>
+
+          <article class="summary-card esp32-card" id="esp32Cam">
+            <div class="card-header">
+              <h3>ESP32-CAM Live View</h3>
+              <span>Show only the camera photo stream.</span>
+            </div>
+            <div class="esp32-camera-frame">
+              {% if esp32_cam_stream_url %}
+                <img src="{{ esp32_cam_stream_url }}" alt="ESP32 camera photo" />
+              {% else %}
+                <div class="feed-placeholder">
+                  <i class="fa-solid fa-camera"></i>
+                  <span>ESP32-CAM photo URL not configured.</span>
+                </div>
+              {% endif %}
+            </div>
+          </article>
+
+          <article class="summary-card chart-card">
+            <div class="card-header">
+              <h3>Disease Distribution</h3>
+              <span>Top diseases (recent)</span>
+            </div>
+            <canvas id="diseaseChart" data-chart='{{ disease_chart_data | tojson }}'></canvas>
+            <div class="disease-details">
+              <h4 id="infoDisease">{{ disease_info.name }}</h4>
+              <p><strong>Pathogen:</strong> {{ disease_info.insect }}</p>
+              <p><strong>Effects:</strong> {{ disease_info.effects }}</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="data-card">
+            <h3>Recent Detections</h3>
+            <div class="history-list" id="historyList">
+              {% if detections %}
+                {% for detection in detections %}
+                  <div class="history-item">
+                    <div><strong>{{ detection.disease_name }}</strong></div>
+                    <div>{{ detection.infection_level }}% infection • {{ detection.confidence }}% confidence</div>
+                    <div class="history-timestamp">{{ detection.detected_at }}</div>
+                  </div>
+                {% endfor %}
+              {% else %}
+                <div class="history-empty">No detection history yet.</div>
+              {% endif %}
+            </div>
+          </article>
+
+          <article class="data-card pump-card">
+            <h3>ESP32 Pump Control</h3>
+            <div class="pump-content">
+              <div class="pump-state" id="pumpStatus">Loading pump status...</div>
+              <p id="pumpNote">Configure <code>ESP32_URL</code> in <code>config.py</code> to connect your device.</p>
+            </div>
+            <div class="result-grid" style="grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px;">
+              <button id="startSprayButton" class="action-btn">Start Spray</button>
+              <button id="stopSprayButton" class="secondary-btn">Stop Spray</button>
+            </div>
+            <div class="alert-preview" style="margin-top: 20px;">
+              <h4>Live Alerts</h4>
+              <div class="alert-item"><span>When infection is high, the app can trigger the ESP32 pump automatically.</span></div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+  </body>
+</html>

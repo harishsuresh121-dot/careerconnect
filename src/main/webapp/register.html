@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Join CareerConnect - Register</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2 class="auth-title">Make the most of your professional life</h2>
+        <p class="auth-subtitle">Join millions of professionals building their future</p>
+      </div>
+
+      <form id="registerForm">
+        <div class="form-group">
+          <label class="form-label" for="regName">Full Name</label>
+          <input type="text" id="regName" class="form-control" placeholder="e.g. Alex Johnson" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="regEmail">Email Address</label>
+          <input type="email" id="regEmail" class="form-control" placeholder="name@company.com" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="regHeadline">Professional Headline (Optional)</label>
+          <input type="text" id="regHeadline" class="form-control" placeholder="e.g. Senior Java Developer | Cloud Architect" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="regPassword">Password (6+ characters)</label>
+          <input type="password" id="regPassword" class="form-control" placeholder="Create a strong password" required />
+          <div class="password-strength-bar">
+            <div class="strength-fill" id="strengthFill"></div>
+          </div>
+        </div>
+
+        <p style="font-size: 11.5px; color: var(--text-muted); margin-top: 14px; line-height: 1.4;">
+          By clicking Agree & Join, you agree to the CareerConnect User Agreement, Privacy Policy, and Cookie Policy.
+        </p>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 18px;">
+          Agree & Join
+        </button>
+      </form>
+
+      <div class="auth-divider"><span>OR</span></div>
+
+      <p style="text-align: center; font-size: 14px; color: var(--text-secondary);">
+        Already on CareerConnect? <a href="login.html" style="color: var(--primary); font-weight: 700; text-decoration: none;">Sign in</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      App.init({ requireAuth: false });
+    });
+  </script>
+</body>
+</html>

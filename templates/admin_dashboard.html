@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard | Intelligent Pesticide System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+    <script src="https://kit.fontawesome.com/a4ed9f4305.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="dashboard-shell admin-shell-dashboard">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-icon admin-icon"><i class="fa-solid fa-shield-virus"></i></div>
+          <div>
+            <h2>AgriAdmin</h2>
+            <p>Monitor system performance</p>
+          </div>
+        </div>
+        <nav class="nav-list">
+          <a class="nav-item active" href="{{ url_for('admin_dashboard') }}"><i class="fa-solid fa-chart-simple"></i> Overview</a>
+          <a class="nav-item" href="{{ url_for('live_detection') }}"><i class="fa-solid fa-camera"></i> Live Detection</a>
+          <a class="nav-item" href="{{ url_for('history') }}"><i class="fa-solid fa-history"></i> History</a>
+          <a class="nav-item" href="{{ url_for('admin_profile') }}"><i class="fa-solid fa-user"></i> Profile</a>
+          <a class="nav-item" href="{{ url_for('admin_users') }}"><i class="fa-solid fa-users"></i> User Management</a>
+        </nav>
+        <a class="logout-button" href="{{ url_for('logout') }}"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+      </aside>
+
+      <main class="main-panel">
+        <header class="top-bar">
+          <div style="display:flex;align-items:center;gap:18px;">
+            <div>
+              <h1>Admin Dashboard</h1>
+              <p>Track users, detections, and pump automation.</p>
+            </div>
+            <div style="margin-left:12px;text-align:right">
+              <div id="liveDate" style="font-weight:700"></div>
+              <div id="liveDay" style="font-size:0.9rem;color:#476b53"></div>
+            </div>
+          </div>
+          <div class="status-pill warning"><i class="fa-solid fa-bell"></i> 2 alerts pending</div>
+        </header>
+
+        <section class="admin-summary-grid">
+          <article class="stat-card">
+            <span>Total Users</span>
+            <strong id="totalUsers">{{ stats.total_users }}</strong>
+          </article>
+          <article class="stat-card">
+            <span>Total Detections</span>
+            <strong id="totalDetections">{{ stats.total_detections }}</strong>
+          </article>
+          <article class="stat-card">
+            <span>Healthy Plants</span>
+            <strong id="healthyPlants">{{ stats.healthy_plants }}</strong>
+          </article>
+          <article class="stat-card">
+            <span>Diseased Plants</span>
+            <strong id="diseasedPlants">{{ stats.diseased_plants }}</strong>
+          </article>
+        </section>
+
+        <section class="dashboard-grid admin-grid">
+          <article class="data-card report-card">
+            <h3>Pump Activity</h3>
+            <div class="report-row">
+              <p>Recent pump actions and durations.</p>
+              <span>Last 24 hours</span>
+            </div>
+            <div class="report-list">
+              <div class="report-item"><strong>ON</strong><span>12m - Tomato field</span></div>
+              <div class="report-item"><strong>OFF</strong><span>8m ago</span></div>
+              <div class="report-item"><strong>ON</strong><span>3m - Soybean field</span></div>
+            </div>
+          </article>
+
+          <article class="data-card alert-card">
+            <h3>Recent Alerts</h3>
+            <div class="alert-list">
+              {% if stats.alerts %}
+                {% for alert in stats.alerts %}
+                  <div class="alert-item">
+                    <span>{{ alert.message }}</span>
+                    <small>{{ alert.status }} • {{ alert.created_at }}</small>
+                  </div>
+                {% endfor %}
+              {% else %}
+                <div class="alert-item">
+                  <span>No alerts available.</span>
+                  <small>System reporting normal.</small>
+                </div>
+              {% endif %}
+            </div>
+          </article>
+
+          <article class="data-card management-card">
+            <h3>User Management</h3>
+            <p>Review registered users and access levels.</p>
+            <a class="secondary-btn" href="{{ url_for('admin_users') }}">Open user panel</a>
+          </article>
+
+          <article class="data-card chart-card">
+            <h3>Disease Distribution</h3>
+            <canvas id="diseaseChart" data-chart='{{ disease_chart_data | tojson }}'></canvas>
+            <div class="disease-details">
+              <h4 id="infoDisease">{{ disease_info.name }}</h4>
+              <p><strong>Pathogen:</strong> {{ disease_info.insect }}</p>
+              <p><strong>Effects:</strong> {{ disease_info.effects }}</p>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

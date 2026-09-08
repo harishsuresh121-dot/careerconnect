@@ -1,0 +1,46 @@
+package servlet;
+
+import javax.servlet.*;
+import javax.servlet.http.*;
+import java.io.*;
+import java.sql.*;
+
+public class DeleteSkillServlet extends HttpServlet {
+    private static final long serialVersionUID = 1L;
+
+    protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        
+        
+        HttpSession session = req.getSession(false);
+        if (session == null) {
+            res.sendRedirect("login.html");
+            return;
+        }
+
+        int myId = (Integer) session.getAttribute("userid");
+        int skillId = Integer.parseInt(req.getParameter("skillId"));
+
+        try {
+            Connection con = DBConnection.getConnection();
+
+           
+            PreparedStatement ps1 = con.prepareStatement("DELETE FROM USER_SKILLS WHERE USER_ID=? AND SKILL_ID=?");
+            ps1.setInt(1, myId);
+            ps1.setInt(2, skillId);
+            ps1.executeUpdate();
+
+           
+            PreparedStatement ps2 = con.prepareStatement("DELETE FROM SKILLS WHERE SKILL_ID=?");
+            ps2.setInt(1, skillId);
+            ps2.executeUpdate();
+
+           
+            res.sendRedirect("ViewSkillsServlet");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            res.setContentType("text/html");
+            res.getWriter().println("<script>alert('Error deleting skill: " + e.getMessage() + "'); window.location='ViewSkillsServlet';</script>");
+        }
+    }
+}

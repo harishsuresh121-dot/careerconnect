@@ -1,0 +1,208 @@
+package servlet;
+
+import javax.servlet.*;
+import javax.servlet.http.*;
+import javax.servlet.annotation.MultipartConfig;
+import java.io.*;
+import java.sql.*;
+
+@MultipartConfig
+public class ChatServlet extends HttpServlet {
+    
+    /**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        res.setContentType("text/html;charset=UTF-8");
+        PrintWriter out = res.getWriter();
+
+        HttpSession session = req.getSession(false);
+        if (session == null) { res.sendRedirect("login.html"); return; }
+        
+        int myId = (Integer) session.getAttribute("userid");
+        int receiverId = Integer.parseInt(req.getParameter("receiverId"));
+
+        out.println("<html><head><title>Chat</title>");
+        out.println("<style>");
+        out.println("body{font-family:Arial;background:#f3f2f5;margin:0;}");
+        out.println(".navbar{background:#0073b1;padding:10px;color:white;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;}");
+        out.println(".navbar a{color:white;text-decoration:none;margin-left:15px;}");
+        
+        // Chat Layout
+        out.println(".chat-container{max-width:600px;margin:20px auto;background:white;border-radius:8px;box-shadow:0 0 10px #ccc;overflow:hidden;}");
+        out.println(".chat-header{background:#eee;padding:15px;border-bottom:1px solid #ccc;text-align:center;}");
+        out.println(".chat-body{height:400px;overflow-y:auto;padding:20px;background:#e5ddd5;}");
+        
+        // Message Bubbles
+        out.println(".msg-bubble{padding:10px 15px;border-radius:8px;margin-bottom:10px;max-width:70%;position:relative;}");
+        out.println(".sent{background:#dcf8c6;margin-left:auto;text-align:right;}");
+        out.println(".received{background:white;margin-right:auto;text-align:left;}");
+        out.println(".msg-date{font-size:10px;color:#555;display:block;margin-top:5px;}");
+        
+        // Image Styling
+        out.println(".msg-img{max-width:100%;border-radius:5px;margin-top:5px;display:block;cursor:pointer;transition:0.3s;}");
+        out.println(".msg-img:hover{opacity:0.8;}");
+        
+        // Delete Button
+        out.println(".btn-delete{font-size:10px;color:red;cursor:pointer;text-decoration:none;margin-left:10px;}");
+        
+        // Input Area
+        out.println(".chat-footer{padding:10px;background:#f0f0f0;border-top:1px solid #ccc;}");
+        out.println(".input-row{display:flex;align-items:center;gap:10px;}");
+        out.println(".chat-input{flex-grow:1;padding:10px;border-radius:20px;border:1px solid #ccc;outline:none;}");
+        out.println(".file-btn{padding:8px 12px;background:white;border:1px solid #ccc;border-radius:20px;cursor:pointer;font-size:14px;font-weight:bold;color:#555;}");
+        out.println(".btn-send{padding:10px 25px;background:#0073b1;color:white;border:none;border-radius:20px;cursor:pointer;font-weight:bold;}");
+
+        // --- IMAGE PREVIEW MODAL CSS ---
+        out.println(".modal{display:none;position:fixed;z-index:1000;left:0;top:0;width:100%;height:100%;overflow:auto;background-color:rgba(0,0, 0, 0.9);text-align:center;}");
+        out.println(".modal-content{margin:auto;display:block;max-width:90%;max-height:90%;margin-top:2.5%;}");
+        out.println(".close{position:absolute;top:15px;right:35px;color:#f1f1f1;font-size:40px;font-weight:bold;cursor:pointer;}");
+        
+        out.println("</style></head><body>");
+
+        // Navbar
+        out.println("<div class='navbar'>");
+        out.println("<a href='ViewMessagesServlet'>← Back</a>");
+        out.println("<h2>Chat</h2>");
+        out.println("<a href='LogoutServlet'>Sign Out</a>");
+        out.println("</div>");
+
+        out.println("<div class='chat-container'>");
+        
+        try {
+            Connection con = DBConnection.getConnection();
+            
+            // Get Receiver Name
+            PreparedStatement psName = con.prepareStatement("SELECT NAME FROM USERS WHERE USER_ID=?");
+            psName.setInt(1, receiverId);
+            ResultSet rsName = psName.executeQuery();
+            String receiverName = "User";
+            if(rsName.next()) receiverName = rsName.getString("NAME");
+
+            out.println("<div class='chat-header'><h3>Chat with " + receiverName + "</h3></div>");
+
+            out.println("<div class='chat-body' id='chatBox'>");
+            
+            // Load Messages
+            String sql = "SELECT M.*, U.NAME FROM MESSAGES M " +
+                         "JOIN USERS U ON M.SENDER_ID = U.USER_ID " +
+                         "WHERE (SENDER_ID=? AND RECEIVER_ID=?) OR (SENDER_ID=? AND RECEIVER_ID=?) " +
+                         "ORDER BY MSG_DATE ASC";
+            
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, myId);
+            ps.setInt(2, receiverId);
+            ps.setInt(3, receiverId);
+            ps.setInt(4, myId);
+            ResultSet rs = ps.executeQuery();
+
+            while(rs.next()) {
+                int msgId = rs.getInt("MESSAGE_ID");
+                int senderId = rs.getInt("SENDER_ID");
+                String content = rs.getString("CONTENT");
+                String image = rs.getString("IMAGE");
+                Timestamp dateTime = rs.getTimestamp("MSG_DATE");
+                
+                boolean isSent = (senderId == myId);
+
+                out.println("<div class='msg-bubble " + (isSent ? "sent" : "received") + "'>");
+                
+                // Show Text if exists
+                if(content != null && !content.isEmpty()) {
+                    out.println("<span>" + content + "</span>");
+                }
+                
+                // Show Image if exists - ADDED ONCLICK for Preview
+                if(image != null && !image.isEmpty()) {
+                    out.println("<img class='msg-img' src='chat_images/" + image + "' onclick='openModal(this.src)'>");
+                }
+
+                out.println("<span class='msg-date'>" + dateTime + "</span>");
+                
+                // Delete button
+                if(isSent) {
+                    out.println("<a class='btn-delete' href='DeleteMessageServlet?msgId=" + msgId + "&rid=" + receiverId + "' onclick='return confirm(\"Delete?\");'>Delete</a>");
+                }
+                
+                out.println("</div>");
+            }
+            
+            out.println("</div>"); // End chat-body
+
+            // Input Form
+            out.println("<div class='chat-footer'>");
+            out.println("<form action='ChatServlet?receiverId=" + receiverId + "' method='post' enctype='multipart/form-data'>");
+            out.println("<div class='input-row'>");
+            out.println("<input type='text' name='msg' class='chat-input' placeholder='Type a message...'>");
+            out.println("<label class='file-btn'>IMG<input type='file' name='photo' accept='image/*' style='display:none;'></label>");
+            out.println("<button type='submit' class='btn-send'>Send</button>");
+            out.println("</div>");
+            out.println("</form>");
+            out.println("</div>");
+
+        } catch (Exception e) {
+            out.println("<p style='color:red;padding:20px;'>Error: " + e.getMessage() + "</p>");
+            e.printStackTrace();
+        }
+
+        out.println("</div>"); // End chat-container
+
+        // --- IMAGE PREVIEW MODAL HTML ---
+        out.println("<div id='imgModal' class='modal' onclick='closeModal()'>");
+        out.println("<span class='close' onclick='closeModal()'>&times;</span>");
+        out.println("<img class='modal-content' id='img01'>");
+        out.println("</div>");
+
+        // --- IMAGE PREVIEW JAVASCRIPT ---
+        out.println("<script>");
+        out.println("function openModal(src) {");
+        out.println("  var modal = document.getElementById('imgModal');");
+        out.println("  var modalImg = document.getElementById('img01');");
+        out.println("  modal.style.display = 'block';");
+        out.println("  modalImg.src = src;");
+        out.println("}");
+        out.println("function closeModal() {");
+        out.println("  document.getElementById('imgModal').style.display = 'none';");
+        out.println("}");
+        out.println("</script>");
+
+        out.println("</body></html>");
+    }
+
+    protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        HttpSession session = req.getSession(false);
+        if (session == null) { res.sendRedirect("login.html"); return; }
+
+        int senderId = (Integer) session.getAttribute("userid");
+        int receiverId = Integer.parseInt(req.getParameter("receiverId"));
+        String msg = req.getParameter("msg");
+
+        Part filePart = req.getPart("photo");
+        String fileName = filePart.getSubmittedFileName();
+        String savedImageName = null;
+
+        if (fileName != null && !fileName.isEmpty()) {
+            savedImageName = System.currentTimeMillis() + "_" + fileName;
+            String uploadPath = req.getServletContext().getRealPath("") + File.separator + "chat_images";
+            File dir = new File(uploadPath);
+            if (!dir.exists()) dir.mkdir();
+            filePart.write(uploadPath + File.separator + savedImageName);
+        }
+
+        try {
+            Connection con = DBConnection.getConnection();
+            String sql = "INSERT INTO MESSAGES (MESSAGE_ID, SENDER_ID, RECEIVER_ID, CONTENT, MSG_DATE, IMAGE) VALUES (MESSAGE_SEQ.NEXTVAL, ?, ?, ?, SYSDATE, ?)";
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, senderId);
+            ps.setInt(2, receiverId);
+            ps.setString(3, (msg == null ? "" : msg));
+            ps.setString(4, savedImageName);
+            ps.executeUpdate();
+            res.sendRedirect("ChatServlet?receiverId=" + receiverId);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jobs & Career Opportunities | CareerConnect</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/jobs.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="main-wrapper">
+    <!-- SEARCH & POST JOB BANNER -->
+    <div class="card card-padded" style="margin-bottom: 24px; background: linear-gradient(135deg, white 0%, #f0f7ff 100%);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:18px;">
+        <div>
+          <h2 style="font-size: 22px; font-weight: 800; color: var(--primary);">Find your next dream opportunity</h2>
+          <p style="font-size: 13.5px; color: var(--text-secondary); margin-top: 2px;">Explore verified job postings from top tech companies and recruiters</p>
+        </div>
+        <button class="btn btn-primary" id="openPostJobBtn">
+          <i class="fa-solid fa-plus"></i> Post a Job Opening
+        </button>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+        <div style="position:relative;">
+          <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--text-muted);"></i>
+          <input type="text" id="jobSearchInput" class="form-control" style="padding-left:38px;" placeholder="Search by title, skill, or company" />
+        </div>
+        <div style="position:relative;">
+          <i class="fa-solid fa-location-dot" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--text-muted);"></i>
+          <input type="text" id="jobLocInput" class="form-control" style="padding-left:38px;" placeholder="City, state, or remote" />
+        </div>
+      </div>
+    </div>
+
+    <!-- JOBS LAYOUT -->
+    <div class="jobs-layout">
+      <!-- JOBS LIST -->
+      <section id="jobsList"></section>
+
+      <!-- SIDEBAR -->
+      <aside>
+        <div class="card card-padded">
+          <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 12px;">Job Seeker Guidance</h4>
+          <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px;">
+            Complete your profile headline and skills to increase visibility with technical recruiters by <strong>5x</strong>.
+          </p>
+          <a href="profile.html" class="btn btn-outline btn-sm btn-block">
+            Update My Profile
+          </a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- POST JOB MODAL -->
+  <div class="modal-backdrop" id="postJobModal">
+    <div class="modal-card">
+      <header class="modal-header">
+        <h3 style="font-size: 18px; font-weight: 700;">Post a New Job Opening</h3>
+        <button id="closePostJobModalBtn" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);">&times;</button>
+      </header>
+      <form id="postJobForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="jobTitle">Job Title</label>
+            <input type="text" id="jobTitle" name="title" class="form-control" placeholder="e.g. Senior Java Backend Engineer" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="jobCompany">Company Name</label>
+            <input type="text" id="jobCompany" name="company" class="form-control" placeholder="e.g. TechCorp Solutions" required />
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label class="form-label" for="jobLocation">Location</label>
+              <input type="text" id="jobLocation" name="location" class="form-control" placeholder="e.g. Austin, TX or Remote" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="jobType">Employment Type</label>
+              <select id="jobType" name="jobType" class="form-control">
+                <option value="Full-time">Full-time</option>
+                <option value="Part-time">Part-time</option>
+                <option value="Contract">Contract</option>
+                <option value="Internship">Internship</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="jobSalary">Salary Range (Optional)</label>
+            <input type="text" id="jobSalary" name="salaryRange" class="form-control" placeholder="e.g. ₹18,00,000 - ₹24,00,000" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="jobDesc">Job Description & Requirements</label>
+            <textarea id="jobDesc" name="description" class="form-control" style="min-height:120px;" placeholder="Describe responsibilities, required tech stack (Java, Oracle, JS), etc." required></textarea>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button type="submit" class="btn btn-primary">Post Job</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- EASY APPLY MODAL -->
+  <div class="modal-backdrop" id="applyJobModal">
+    <div class="modal-card" style="max-width:480px;">
+      <header class="modal-header">
+        <h3 id="applyJobModalTitle" style="font-size: 16px; font-weight: 700;">Easy Apply</h3>
+        <button id="closeApplyModalBtn" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);">&times;</button>
+      </header>
+      <form id="applyJobForm">
+        <input type="hidden" id="applyJobId" />
+        <div class="modal-body">
+          <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px;">
+            Your profile details and verified skills will automatically be shared with the hiring manager.
+          </p>
+          <div class="form-group">
+            <label class="form-label" for="applyNote">Note to Recruiter (Optional)</label>
+            <textarea id="applyNote" class="form-control" placeholder="Briefly highlight your relevant experience..."></textarea>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button type="submit" class="btn btn-primary">Submit Application</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/jobs.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await App.init({ requireAuth: true });
+      await Jobs.init();
+    });
+  </script>
+</body>
+</html>

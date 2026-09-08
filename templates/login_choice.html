@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | Intelligent Pesticide System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/user_login.css') }}" />
+    <script src="https://kit.fontawesome.com/a4ed9f4305.js" crossorigin="anonymous"></script>
+  </head>
+  <body>
+    <div class="login-shell">
+      <div class="login-card glass-card">
+        <div class="header-panel">
+          <h1>Choose Your Login</h1>
+          <p>Select whether you are a farm operator or admin.</p>
+        </div>
+
+        <div class="choice-grid">
+          <a class="choice-card user-choice" href="{{ url_for('login') }}">
+            <div class="choice-icon">
+              <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="60" cy="60" r="58" fill="#e8f5e9" stroke="#2e7d32" stroke-width="4" />
+                <circle cx="60" cy="40" r="22" fill="#ffffff" />
+                <path d="M27 96c0-18 15-33 33-33s33 15 33 33" fill="#ffffff" stroke="#2e7d32" stroke-width="4" />
+              </svg>
+            </div>
+            <h2>User Login</h2>
+            <p>Monitor crops, run detection, and view history.</p>
+          </a>
+
+          <a class="choice-card admin-choice" href="{{ url_for('admin_login') }}">
+            <div class="choice-icon">
+              <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M60 10L20 28v28c0 22.091 14.909 42.376 36 49.912 21.091-7.536 36-27.821 36-49.912V28L60 10z" fill="#c8e6c9" stroke="#2e7d32" stroke-width="4" />
+                <circle cx="60" cy="50" r="14" fill="#ffffff" stroke="#2e7d32" stroke-width="4" />
+                <path d="M44 74c4-6 8-10 16-10s12 4 16 10" fill="none" stroke="#2e7d32" stroke-width="4" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h2>Admin Login</h2>
+            <p>Manage users, alerts, and system health.</p>
+          </a>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

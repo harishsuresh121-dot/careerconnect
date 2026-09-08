@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Network | CareerConnect</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/network.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="main-wrapper">
+    <div class="two-col-layout">
+      <!-- MAIN NETWORK COLUMN -->
+      <div>
+        <!-- 1. PENDING INVITATIONS SECTION -->
+        <section class="card" id="invitationsSection" style="display: none; margin-bottom: 20px;">
+          <div class="card-header">
+            <h3 class="card-title">Invitations</h3>
+          </div>
+          <div id="invitationsList"></div>
+        </section>
+
+        <!-- 2. MY CONNECTIONS SECTION -->
+        <section class="card card-padded" id="connectionsSection" style="margin-bottom: 20px;">
+          <div class="card-header" style="padding:0 0 14px; margin-bottom:14px;">
+            <h3 class="card-title">My Connections (<span id="connectionsCount">0</span>)</h3>
+          </div>
+          <div class="network-grid" id="connectionsGrid"></div>
+        </section>
+
+        <!-- 3. PEOPLE YOU MAY KNOW SECTION -->
+        <section class="card card-padded">
+          <div class="card-header" style="padding:0 0 14px; margin-bottom:14px;">
+            <h3 class="card-title">People You May Know</h3>
+          </div>
+          <div class="network-grid" id="recommendationsGrid"></div>
+        </section>
+      </div>
+
+      <!-- NETWORK SIDEBAR -->
+      <aside>
+        <div class="card card-padded">
+          <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 14px;">Manage My Network</h4>
+          <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 13.5px;">
+            <li style="display:flex; justify-content:space-between; color:var(--text-secondary);">
+              <span><i class="fa-solid fa-user-group" style="color:var(--primary); margin-right:8px;"></i> Connections</span>
+              <strong style="color:var(--text-main);">Active</strong>
+            </li>
+            <li style="display:flex; justify-content:space-between; color:var(--text-secondary);">
+              <span><i class="fa-solid fa-address-book" style="color:var(--secondary); margin-right:8px;"></i> Contacts</span>
+              <strong style="color:var(--text-main);">Synced</strong>
+            </li>
+            <li style="display:flex; justify-content:space-between; color:var(--text-secondary);">
+              <span><i class="fa-solid fa-newspaper" style="color:var(--warning); margin-right:8px;"></i> Newsletter</span>
+              <strong style="color:var(--text-main);">Weekly</strong>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script src="js/network.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await App.init({ requireAuth: true });
+      await Network.init();
+    });
+  </script>
+</body>
+</html>

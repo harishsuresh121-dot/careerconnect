@@ -1,0 +1,80 @@
+package servlet;
+
+import javax.servlet.*;
+import javax.servlet.http.*;
+import java.io.*;
+import java.sql.*;
+
+public class ViewSkillsServlet extends HttpServlet {
+    private static final long serialVersionUID = 1L;
+
+    protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        
+        res.setContentType("text/html");
+        PrintWriter out = res.getWriter();
+
+        HttpSession session = req.getSession(false);
+        if (session == null) {
+            res.sendRedirect("login.html");
+            return;
+        }
+
+        int userid = (Integer) session.getAttribute("userid");
+
+        out.println("<html><head><title>My Skills</title>");
+        out.println("<style>");
+        out.println("body{font-family:Arial;background:#f3f2f;margin:0;}");
+        out.println(".navbar{background:#0073b1;padding:15px;color:white;display:flex;justify-content:space-between;align-items:center;}");
+        out.println(".navbar a{color:white;text-decoration:none;margin-left:15px;}");
+        out.println(".container{width:400px;margin:50px auto;background:white;padding:30px;border-radius:8px;box-shadow:0 0 10px #ccc;}");
+        out.println(".skill-item{display:flex;justify-content:space-between;align-items:center;background:#eef6fc;color:#0073b1;padding:12px;margin:5px 0;border-radius:5px;border-left:4px solid #0073b1;}");
+        out.println(".skill-name{font-weight:500;}");
+        out.println(".btn-delete{text-decoration:none;color:#ff4d4d;font-weight:bold;font-size:12px;padding:2px 8px;border:1px solid #ff4d4d;border-radius:4px;}");
+        out.println(".btn-delete:hover{background:#ff4d4d;color:white;}");
+        out.println("</style></head><body>");
+
+        // Navbar
+        out.println("<div class='navbar'>");
+        out.println("<h2>CareerConnect</h2>");
+        out.println("<div>");
+        out.println("<a href='DashboardServlet'>My Profile</a>");
+        out.println("<a href='LogoutServlet'>Sign Out</a>");
+        out.println("</div></div>");
+
+        out.println("<div class='container'>");
+        out.println("<h2 style='text-align:center;color:#333;margin-bottom:20px;'> My Skills</h2>");
+
+        try {
+            Connection con = DBConnection.getConnection();
+            
+         
+            PreparedStatement ps = con.prepareStatement(
+                "SELECT S.SKILL_ID, S.SKILL_NAME FROM USER_SKILLS US JOIN SKILLS S ON US.SKILL_ID=S.SKILL_ID WHERE US.USER_ID=?");
+            ps.setInt(1, userid);
+            ResultSet rs = ps.executeQuery();
+
+            boolean hasSkills = false;
+            while(rs.next()) {
+                hasSkills = true;
+                int skillId = rs.getInt("SKILL_ID");
+                String skillName = rs.getString("SKILL_NAME");
+
+                out.println("<div class='skill-item'>");
+                out.println("<span class='skill-name'>" + skillName + "</span>");
+                
+                out.println("<a class='btn-delete' href='DeleteSkillServlet?skillId=" + skillId + "' onclick=\"return confirm('Delete this skill?');\">Delete</a>");
+                out.println("</div>");
+            }
+
+            if(!hasSkills) {
+                out.println("<p style='text-align:center;color:#888;'>No skills added yet.</p>");
+            }
+
+        } catch (Exception e) {
+            out.println("<p style='color:red;text-align:center;'>Error: " + e.getMessage() + "</p>");
+        }
+
+        out.println("<br><a href='dashboard.html' style='display:block;text-align:center;color:#0073b1;text-decoration:none;font-weight:bold;'>Back to Dashboard</a>");
+        out.println("</div></body></html>");
+    }
+}

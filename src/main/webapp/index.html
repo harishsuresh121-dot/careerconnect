@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareerConnect - Professional Networking Platform</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    .hero-section {
+      padding: 60px 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .hero-title {
+      font-size: 48px;
+      font-weight: 800;
+      color: #004182;
+      line-height: 1.15;
+      letter-spacing: -1px;
+    }
+    .hero-subtitle {
+      font-size: 18px;
+      color: var(--text-secondary);
+      margin: 20px 0 32px;
+      line-height: 1.5;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      max-width: 1200px;
+      margin: 40px auto 80px;
+      padding: 0 20px;
+    }
+    .feature-box {
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition-normal);
+    }
+    .feature-box:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-4px);
+    }
+    .feature-icon-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 860px) {
+      .hero-section {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hero-title { font-size: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="main-wrapper" style="padding: 0;">
+    <section class="hero-section">
+      <div>
+        <h1 class="hero-title">Welcome to your professional community</h1>
+        <p class="hero-subtitle">
+          Connect with industry leaders, share technical milestones, discover job opportunities, and build your professional brand powered by <strong>Java</strong>, <strong>JavaScript</strong>, and <strong>Oracle Database</strong>.
+        </p>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+          <a href="register.html" class="btn btn-primary btn-lg">Join CareerConnect</a>
+          <a href="login.html" class="btn btn-outline btn-lg">Sign In with Demo</a>
+        </div>
+      </div>
+      <div style="text-align: center;">
+        <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&auto=format&fit=crop&q=80" 
+             style="width: 100%; max-width: 500px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);" 
+             alt="Professional Collaboration" />
+      </div>
+    </section>
+
+    <section class="features-grid">
+      <div class="feature-box">
+        <div class="feature-icon-circle"><i class="fa-solid fa-users"></i></div>
+        <h3>Expand Your Network</h3>
+        <p style="color: var(--text-secondary); margin-top: 8px; font-size: 14px;">
+          Discover smart recommendations, connect with colleagues, manage invitations, and grow your 1st-degree contacts.
+        </p>
+      </div>
+
+      <div class="feature-box">
+        <div class="feature-icon-circle" style="background:#e6f4ea; color:#057642;"><i class="fa-solid fa-newspaper"></i></div>
+        <h3>Interactive News Feed</h3>
+        <p style="color: var(--text-secondary); margin-top: 8px; font-size: 14px;">
+          Share text updates, upload images and PDF attachments, like posts, and join conversations with real-time comments.
+        </p>
+      </div>
+
+      <div class="feature-box">
+        <div class="feature-icon-circle" style="background:#fef0db; color:#b25e00;"><i class="fa-solid fa-comments"></i></div>
+        <h3>Real-Time Direct Messenger</h3>
+        <p style="color: var(--text-secondary); margin-top: 8px; font-size: 14px;">
+          Chat seamlessly with your connections with live 3-second auto-refresh polling and photo attachment previews.
+        </p>
+      </div>
+
+      <div class="feature-box">
+        <div class="feature-icon-circle" style="background:#fde8e8; color:#d11124;"><i class="fa-solid fa-briefcase"></i></div>
+        <h3>Career & Job Board</h3>
+        <p style="color: var(--text-secondary); margin-top: 8px; font-size: 14px;">
+          Explore open positions from top companies, post new job openings, and apply with 1-click Easy Apply.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer style="background: white; border-top: 1px solid var(--border-color); padding: 30px 20px; text-align: center; color: var(--text-muted); font-size: 13px;">
+    <p>&copy; 2026 CareerConnect. Built with Java Servlets, JavaScript, HTML5, CSS3, and Oracle Database.</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      App.init({ requireAuth: false });
+    });
+  </script>
+</body>
+</html>

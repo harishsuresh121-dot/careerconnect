@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile | CareerConnect</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/profile.css" />
+  <link rel="stylesheet" href="css/feed.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="main-wrapper single-col-layout">
+    <!-- 1. PROFILE HERO CARD -->
+    <article class="card profile-main-card">
+      <div class="profile-banner-hero"></div>
+      
+      <div class="profile-avatar-container">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" 
+             id="profileAvatarImg" class="profile-hero-avatar" alt="Profile Avatar" onerror="this.src='https://via.placeholder.com/140?text=User'" />
+        <label for="avatarFileInput" class="profile-avatar-edit-btn" title="Change profile picture">
+          <i class="fa-solid fa-camera"></i>
+        </label>
+        <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />
+      </div>
+
+      <div class="profile-header-content">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h1 class="profile-fullname" id="profileName">Loading Profile...</h1>
+            <p class="profile-headline" id="profileHeadline">Professional</p>
+          </div>
+          <button class="btn btn-outline" id="openEditProfileBtn">
+            <i class="fa-solid fa-pen"></i> Edit Profile
+          </button>
+        </div>
+
+        <div class="profile-meta-row">
+          <span class="profile-meta-item" id="profileLocation"><i class="fa-solid fa-location-dot"></i> Location</span>
+          <span class="profile-meta-item" id="profileCompany"><i class="fa-solid fa-building"></i> Company</span>
+          <span class="profile-meta-item" id="profileEducation"><i class="fa-solid fa-graduation-cap"></i> Education</span>
+          <span class="profile-meta-item" style="color:var(--primary); font-weight:700;" id="profileConnCount">0 connections</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2. ABOUT / BIO CARD -->
+    <article class="card card-padded">
+      <div class="card-header" style="padding:0 0 14px; margin-bottom:14px;">
+        <h3 class="card-title">About</h3>
+      </div>
+      <p id="profileBio" style="font-size:14.5px; color:var(--text-secondary); line-height:1.6; white-space:pre-line;">
+        Loading bio...
+      </p>
+    </article>
+
+    <!-- 3. SKILLS CARD -->
+    <article class="card card-padded">
+      <div class="card-header" style="padding:0 0 14px; margin-bottom:14px;">
+        <h3 class="card-title">Skills & Endorsements</h3>
+        <button class="btn btn-outline btn-sm" id="openAddSkillBtn">
+          <i class="fa-solid fa-plus"></i> Add Skill
+        </button>
+      </div>
+      <div class="skills-badge-grid" id="skillsGrid"></div>
+    </article>
+
+    <!-- 4. ACTIVITY & POSTS -->
+    <article class="card card-padded">
+      <div class="card-header" style="padding:0 0 14px; margin-bottom:14px;">
+        <h3 class="card-title">Activity</h3>
+      </div>
+      <div id="userActivityStream"></div>
+    </article>
+  </main>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div class="modal-backdrop" id="editProfileModal">
+    <div class="modal-card">
+      <header class="modal-header">
+        <h3 style="font-size: 18px; font-weight: 700;">Edit Intro & Profile</h3>
+        <button id="closeEditProfileBtn" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);">&times;</button>
+      </header>
+      <form id="editProfileForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="editName">Full Name</label>
+            <input type="text" id="editName" name="name" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editHeadline">Headline</label>
+            <input type="text" id="editHeadline" name="headline" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editBio">About / Summary</label>
+            <textarea id="editBio" name="bio" class="form-control" style="min-height:100px;"></textarea>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+            <div class="form-group">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <label class="form-label" for="editLocation">Location</label>
+                <button type="button" id="detectGpsLocationBtn" style="background:none;border:none;color:var(--primary);font-size:11.5px;font-weight:700;cursor:pointer;">
+                  <i class="fa-solid fa-location-crosshairs"></i> Detect GPS
+                </button>
+              </div>
+              <input type="text" id="editLocation" name="location" class="form-control" placeholder="e.g. Bengaluru, India" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editCompany">Current Company</label>
+              <input type="text" id="editCompany" name="company" class="form-control" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editEducation">Education</label>
+            <input type="text" id="editEducation" name="education" class="form-control" />
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+            <div class="form-group">
+              <label class="form-label" for="editPhone">Phone Number</label>
+              <input type="text" id="editPhone" name="phone" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editWebsite">Portfolio / Website</label>
+              <input type="text" id="editWebsite" name="website" class="form-control" />
+            </div>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD SKILL MODAL -->
+  <div class="modal-backdrop" id="addSkillModal">
+    <div class="modal-card" style="max-width:440px;">
+      <header class="modal-header">
+        <h3 style="font-size: 18px; font-weight: 700;">Add Skill</h3>
+        <button id="closeAddSkillBtn" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);">&times;</button>
+      </header>
+      <form id="addSkillForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="newSkillInput">Skill Name (e.g. Java, Oracle SQL, React)</label>
+            <input type="text" id="newSkillInput" class="form-control" placeholder="Enter skill" required />
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button type="submit" class="btn btn-primary">Add Skill</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- SHARE POST MODAL -->
+  <div class="modal-backdrop" id="sharePostModal">
+    <div class="modal-card" style="max-width: 520px;">
+      <header class="modal-header">
+        <h3 style="font-size: 18px; font-weight: 700;"><i class="fa-solid fa-share-nodes" style="color:var(--primary);margin-right:8px;"></i> Share Post</h3>
+        <button id="closeShareModalBtn" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);">&times;</button>
+      </header>
+      <form id="sharePostForm">
+        <input type="hidden" id="sharePostId" />
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="shareCommentaryInput">Your Thoughts (Optional)</label>
+            <textarea id="shareCommentaryInput" class="form-control" placeholder="Add your thoughts about this post..." style="min-height: 80px;"></textarea>
+          </div>
+
+          <div class="share-quote-box">
+            <div class="share-quote-header">
+              <img src="" id="shareOriginalAvatar" class="share-quote-avatar" alt="Author" onerror="this.src='https://via.placeholder.com/36?text=User'" />
+              <div>
+                <div class="share-quote-author" id="shareOriginalAuthor">Author Name</div>
+                <div class="share-quote-headline" id="shareOriginalHeadline">Headline</div>
+              </div>
+            </div>
+            <div class="share-quote-content" id="shareOriginalContent">Content snippet...</div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-bottom:14px;">
+            <button type="button" class="btn btn-outline btn-sm" id="copyShareLinkBtn" style="flex:1;">
+              <i class="fa-regular fa-copy"></i> Copy Post Link
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="sendDirectMsgBtn" style="flex:1;">
+              <i class="fa-regular fa-paper-plane"></i> Send in Message
+            </button>
+          </div>
+
+          <div>
+            <span style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Share to other platforms</span>
+            <div class="share-social-grid">
+              <a href="#" id="shareWhatsappLink" target="_blank" class="social-share-btn whatsapp">
+                <i class="fa-brands fa-whatsapp fa-lg"></i> WhatsApp
+              </a>
+              <a href="#" id="shareTwitterLink" target="_blank" class="social-share-btn twitter">
+                <i class="fa-brands fa-x-twitter fa-lg"></i> Twitter / X
+              </a>
+              <a href="#" id="shareLinkedinLink" target="_blank" class="social-share-btn linkedin">
+                <i class="fa-brands fa-linkedin fa-lg"></i> LinkedIn
+              </a>
+              <a href="#" id="shareEmailLink" class="social-share-btn email">
+                <i class="fa-solid fa-envelope fa-lg"></i> Email
+              </a>
+            </div>
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button type="submit" class="btn btn-primary" id="submitShareBtn" style="width:100%;">
+            <i class="fa-solid fa-repeat"></i> Repost to Feed
+          </button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/feed.js"></script>
+  <script src="js/profile.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await App.init({ requireAuth: true });
+      Feed.setupShareModal();
+      await Profile.init();
+    });
+  </script>
+</body>
+</html>
