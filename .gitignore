@@ -22,3 +22,4 @@ Thumbs.db
 # Local Database Test Runtime Files (keep SQL scripts in db/)
 db/*.mv.db
 db/*.trace.db
+db/*.lock.db

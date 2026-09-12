@@ -123,3 +123,61 @@ CREATE TABLE IF NOT EXISTS JOB_APPLICATIONS (
     FOREIGN KEY (JOB_ID) REFERENCES JOBS(JOB_ID) ON DELETE CASCADE,
     FOREIGN KEY (USER_ID) REFERENCES USERS(USER_ID) ON DELETE CASCADE
 );
+
+-- SEED DATA
+MERGE INTO USERS (USER_ID, NAME, EMAIL, PASSWORD, HEADLINE) KEY(USER_ID)
+VALUES (1, 'Harish S', 'harish@careerconnect.com', 'Harish@123', 'Full Stack Java & Cloud Engineer | Oracle Database Specialist');
+
+MERGE INTO USERS (USER_ID, NAME, EMAIL, PASSWORD, HEADLINE) KEY(USER_ID)
+VALUES (2, 'Sophia Chen', 'sophia.chen@techcorp.com', 'Sophia@123', 'Staff AI / ML Engineer @ NextGen Labs | Ex-Google');
+
+MERGE INTO USERS (USER_ID, NAME, EMAIL, PASSWORD, HEADLINE) KEY(USER_ID)
+VALUES (3, 'Alexander Wright', 'alex.wright@devmatrix.io', 'Alex@123', 'VP of Engineering @ DevMatrix | Microservices & Distributed Systems');
+
+MERGE INTO USERS (USER_ID, NAME, EMAIL, PASSWORD, HEADLINE) KEY(USER_ID)
+VALUES (4, 'Priya Sharma', 'priya.s@talentbridge.com', 'Priya@123', 'Senior Technical Recruiter @ TalentBridge | Hiring Java & Cloud Engineers');
+
+MERGE INTO USERS (USER_ID, NAME, EMAIL, PASSWORD, HEADLINE) KEY(USER_ID)
+VALUES (5, 'Marcus Vance', 'marcus.v@innovatesoft.com', 'Marcus@123', 'Lead UI/UX Architect & Frontend Developer | Design Systems');
+
+MERGE INTO PROFILE (PROFILE_ID, USER_ID, BIO, LOCATION, IMAGE, BANNER_IMAGE, COMPANY, EDUCATION, PHONE, WEBSITE) KEY(PROFILE_ID)
+VALUES (1, 1, 'Passionate Full-Stack Developer specializing in enterprise Java architectures, Oracle database systems, modern JavaScript, and scalable cloud solutions.',
+'Coimbatore, Tamil Nadu, India', 'avatar1.png', 'banner1.png', 'Enterprise Systems Ltd.', 'Master of Science in Computer Science', '+91 98765 43210', 'https://github.com/harish-dev');
+
+MERGE INTO PROFILE (PROFILE_ID, USER_ID, BIO, LOCATION, IMAGE, BANNER_IMAGE, COMPANY, EDUCATION, PHONE, WEBSITE) KEY(PROFILE_ID)
+VALUES (2, 2, 'Building intelligent autonomous systems and deep learning pipelines.', 'Seattle, WA', 'avatar2.png', 'banner2.png', 'NextGen Labs', 'Ph.D. in AI, Stanford', '+1 (555) 012-9843', 'https://sophiachen.ai');
+
+MERGE INTO PROFILE (PROFILE_ID, USER_ID, BIO, LOCATION, IMAGE, BANNER_IMAGE, COMPANY, EDUCATION, PHONE, WEBSITE) KEY(PROFILE_ID)
+VALUES (3, 3, 'Engineering leader building distributed microservices and database engines.', 'New York, NY', 'avatar3.png', 'banner3.png', 'DevMatrix Solutions', 'B.S. in Software Engineering, MIT', '+1 (555) 014-4921', 'https://alexwright.dev');
+
+MERGE INTO SKILLS (SKILL_ID, SKILL_NAME) KEY(SKILL_ID) VALUES (1, 'Java');
+MERGE INTO SKILLS (SKILL_ID, SKILL_NAME) KEY(SKILL_ID) VALUES (2, 'Oracle Database');
+MERGE INTO SKILLS (SKILL_ID, SKILL_NAME) KEY(SKILL_ID) VALUES (3, 'SQL / PL-SQL');
+MERGE INTO SKILLS (SKILL_ID, SKILL_NAME) KEY(SKILL_ID) VALUES (4, 'JavaScript');
+MERGE INTO SKILLS (SKILL_ID, SKILL_NAME) KEY(SKILL_ID) VALUES (5, 'Cloud Architecture');
+MERGE INTO SKILLS (SKILL_ID, SKILL_NAME) KEY(SKILL_ID) VALUES (6, 'Spring Boot');
+
+MERGE INTO POSTS (POST_ID, USER_ID, CONTENT, IMAGE, FILE_URL, POST_DATE, LIKES_COUNT) KEY(POST_ID)
+VALUES (1, 1, 'Excited to announce our new enterprise architecture featuring high-availability Oracle Database clustering and low-latency Java backend services! Feel free to connect and discuss best practices.', '', '', CURRENT_TIMESTAMP, 15);
+
+MERGE INTO POSTS (POST_ID, USER_ID, CONTENT, IMAGE, FILE_URL, POST_DATE, LIKES_COUNT) KEY(POST_ID)
+VALUES (2, 2, 'Just published our new research on model inference latency reduction in high-load distributed architectures. Excited to share benchmarks soon!', '', '', CURRENT_TIMESTAMP, 38);
+
+MERGE INTO POST_COMMENTS (COMMENT_ID, POST_ID, USER_ID, COMMENT_TEXT, CREATED_AT) KEY(COMMENT_ID)
+VALUES (1, 1, 2, 'Great work Harish! The throughput benchmark is very impressive.', CURRENT_TIMESTAMP);
+
+MERGE INTO POST_COMMENTS (COMMENT_ID, POST_ID, USER_ID, COMMENT_TEXT, CREATED_AT) KEY(COMMENT_ID)
+VALUES (2, 1, 3, 'Solid architecture. Especially like the clean DAO separation and Oracle connection caching.', CURRENT_TIMESTAMP);
+
+MERGE INTO JOBS (JOB_ID, POSTER_ID, TITLE, COMPANY, LOCATION, JOB_TYPE, SALARY_RANGE, DESCRIPTION) KEY(JOB_ID)
+VALUES (1, 4, 'Senior Java Backend Engineer', 'DevMatrix Solutions', 'Austin, TX (Hybrid / Remote)', 'Full-time', '₹18,00,000 - ₹24,00,000', 'We are looking for an experienced Java Software Engineer to design, build, and optimize high-throughput distributed microservices using Java, Spring, Oracle Database, and Docker.');
+
+MERGE INTO JOBS (JOB_ID, POSTER_ID, TITLE, COMPANY, LOCATION, JOB_TYPE, SALARY_RANGE, DESCRIPTION) KEY(JOB_ID)
+VALUES (2, 4, 'Oracle Database Administrator & Architect', 'Enterprise Systems Ltd.', 'San Francisco, CA (On-site)', 'Full-time', '₹20,00,000 - ₹28,00,000', 'Seeking a Lead Oracle DBA with deep expertise in Oracle 19c/21c, RAC, Data Guard, SQL tuning, performance diagnostics, and backup & recovery procedures.');
+
+MERGE INTO JOBS (JOB_ID, POSTER_ID, TITLE, COMPANY, LOCATION, JOB_TYPE, SALARY_RANGE, DESCRIPTION) KEY(JOB_ID)
+VALUES (3, 4, 'Senior Java Software Engineer', 'Cognizant / Tidel Park', 'Coimbatore, Tamil Nadu', 'Full-time', '₹16,00,000 - ₹22,00,000', 'Design and develop high-performance enterprise Java applications, REST APIs, and Oracle Database integration at Tidel Park, Coimbatore.');
+
+MERGE INTO JOBS (JOB_ID, POSTER_ID, TITLE, COMPANY, LOCATION, JOB_TYPE, SALARY_RANGE, DESCRIPTION) KEY(JOB_ID)
+VALUES (4, 4, 'Full Stack Java & Cloud Architect', 'KGiSL Tech Solutions', 'Coimbatore, Tamil Nadu (Hybrid)', 'Full-time', '₹20,00,000 - ₹26,00,000', 'Looking for a Lead Java Developer with Oracle DB, Spring Boot, JavaScript, and Cloud Architecture experience.');
+

@@ -25,7 +25,7 @@ public class DBConnection {
 
     private static boolean fallbackEnabled = true;
     private static String fallbackDriver = "org.h2.Driver";
-    private static String fallbackUrl = "jdbc:h2:file:./db/careerconnect;MODE=Oracle;DB_CLOSE_DELAY=-1";
+    private static String fallbackUrl = "jdbc:h2:file:./db/careerconnect;MODE=Oracle;DB_CLOSE_DELAY=-1;AUTO_SERVER=TRUE";
     private static String fallbackUser = "sa";
     private static String fallbackPassword = "";
 
@@ -104,25 +104,24 @@ public class DBConnection {
         Statement stmt = null;
         try {
             stmt = con.createStatement();
-            boolean tablesExist = false;
+            boolean hasData = false;
             try {
                 ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM USERS");
-                if (rs.next()) {
-                    tablesExist = true;
+                if (rs.next() && rs.getInt(1) > 0) {
+                    hasData = true;
                 }
                 rs.close();
             } catch (Exception checkEx) {
-                tablesExist = false;
+                hasData = false;
             }
 
-            if (!tablesExist) {
-                System.out.println("[DBConnection] Initializing database schema...");
-                String schemaResource = isFallback ? "/h2-schema.sql" : "/db/oracle_schema.sql";
+            if (!hasData) {
+                System.out.println("[DBConnection] Initializing database schema & seed data...");
+                String schemaResource = isFallback ? "h2-schema.sql" : "oracle_schema.sql";
                 executeSqlScript(con, schemaResource);
                 
                 // Seed initial demo data
-                String seedResource = "/db/oracle_seed_data.sql";
-                executeSqlScript(con, seedResource);
+                executeSqlScript(con, "oracle_seed_data.sql");
                 System.out.println("[DBConnection] Schema & Seed data successfully initialized.");
             }
         } catch (Exception e) {
@@ -132,10 +131,34 @@ public class DBConnection {
         }
     }
 
-    private static void executeSqlScript(Connection con, String resourcePath) {
-        try (InputStream is = DBConnection.class.getResourceAsStream(resourcePath)) {
-            if (is == null) return;
-            BufferedReader reader = new BufferedReader(new InputStreamReader(is));
+    private static void executeSqlScript(Connection con, String resourceName) {
+        InputStream is = null;
+        try {
+            // Try classpath first
+            is = DBConnection.class.getResourceAsStream("/" + resourceName);
+            if (is == null) is = DBConnection.class.getResourceAsStream(resourceName);
+            if (is == null) is = DBConnection.class.getResourceAsStream("/db/" + resourceName);
+
+            // Try file system if not in classpath
+            if (is == null) {
+                java.io.File f1 = new java.io.File("db/" + resourceName);
+                if (f1.exists()) is = new java.io.FileInputStream(f1);
+            }
+            if (is == null) {
+                java.io.File f2 = new java.io.File("src/main/resources/" + resourceName);
+                if (f2.exists()) is = new java.io.FileInputStream(f2);
+            }
+            if (is == null) {
+                java.io.File f3 = new java.io.File(resourceName);
+                if (f3.exists()) is = new java.io.FileInputStream(f3);
+            }
+
+            if (is == null) {
+                System.err.println("[DBConnection] Could not locate SQL script: " + resourceName);
+                return;
+            }
+
+            BufferedReader reader = new BufferedReader(new InputStreamReader(is, java.nio.charset.StandardCharsets.UTF_8));
             String fullSql = reader.lines().collect(Collectors.joining("\n"));
             String[] statements = fullSql.split(";");
             try (Statement st = con.createStatement()) {
@@ -149,7 +172,11 @@ public class DBConnection {
                 }
             }
         } catch (Exception e) {
-            System.err.println("[DBConnection] Error executing script " + resourcePath + ": " + e.getMessage());
+            System.err.println("[DBConnection] Error executing script " + resourceName + ": " + e.getMessage());
+        } finally {
+            if (is != null) {
+                try { is.close(); } catch (Exception ignored) {}
+            }
         }
     }
 
