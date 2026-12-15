@@ -24,6 +24,41 @@
 
 ---
 
+## Demo video
+
+Watch or download the end-to-end walkthrough video in [`docs/demo/careerconnect-demo.mp4`](docs/demo/careerconnect-demo.mp4):
+
+- **0:00 – 0:03** · Public landing page (`index.html`)
+- **0:03 – 0:06** · Sign in, Google OAuth & 6-digit Brevo OTP verification
+- **0:06 – 0:09** · Feed, PostgreSQL `public.cc_media` attachments & `@mention` comments
+- **0:09 – 0:12** · Network recommendations, invitations & 1-on-1 messaging
+- **0:12 – 0:15** · Regional INR Job Board & Easy Apply tracking
+- **0:15 – 0:18** · Vercel Serverless + Supabase PostgreSQL 17 architecture & CI
+
+---
+
+## Screenshots
+
+### 1. Public Landing Page
+![CareerConnect landing page](docs/screenshots/01-landing.png)
+
+### 2. Sign In, Google OAuth & 6-Digit OTP Flow
+![Auth and OTP flow](docs/screenshots/02-auth-otp.png)
+
+### 3. Feed, Media Attachments & `@Mentions`
+![Feed and mentions workflow](docs/screenshots/03-feed-mentions.png)
+
+### 4. Network Connections & Direct Messaging
+![Network and messaging workflow](docs/screenshots/04-network-messaging.png)
+
+### 5. Regional Job Board (₹ INR) & Profile
+![Jobs and profile workflow](docs/screenshots/05-jobs-inr.png)
+
+### 6. Serverless Architecture & CI Pipeline
+![Architecture and CI overview](docs/screenshots/06-architecture-workflow.png)
+
+---
+
 ## Quick start
 
 Prerequisites: Node.js `>=18.0.0` (Node 22 recommended) and npm.
@@ -83,6 +118,8 @@ Configured for **Vercel Serverless** via `vercel.json`:
 
 ## Architecture
 
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full Mermaid system diagram and API endpoint map, and [docs/WORKFLOW.md](docs/WORKFLOW.md) for the step-by-step authentication and user workflow.
+
 ```text
 Browser (public/ HTML, CSS, JS)
    │
@@ -111,6 +148,11 @@ Professional_Networking_application/
 │   ├── helpers.js             # Multipart parser & formatters
 │   ├── session.js             # Stateless HMAC-SHA256 HttpOnly cookie sessions
 │   └── supabaseDb.js          # Supabase Edge Function PostgreSQL client + scrypt
+├── docs/
+│   ├── ARCHITECTURE.md        # System architecture & API endpoint groups
+│   ├── WORKFLOW.md            # Step-by-step auth & user workflow
+│   ├── demo/                  # Walkthrough demo video (MP4)
+│   └── screenshots/           # Step-by-step working screenshots
 ├── scripts/
 │   └── build-public.js        # Copies src/main/webapp -> public/
 ├── src/main/webapp/           # Frontend HTML, CSS, JS, and static images
