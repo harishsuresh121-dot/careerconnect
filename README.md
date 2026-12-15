@@ -24,19 +24,6 @@
 
 ---
 
-## Demo video
-
-Watch or download the end-to-end walkthrough video in [`docs/demo/careerconnect-demo.mp4`](docs/demo/careerconnect-demo.mp4):
-
-- **0:00 – 0:03** · Public landing page (`index.html`)
-- **0:03 – 0:06** · Sign in, Google OAuth & 6-digit Brevo OTP verification
-- **0:06 – 0:09** · Feed, PostgreSQL `public.cc_media` attachments & `@mention` comments
-- **0:09 – 0:12** · Network recommendations, invitations & 1-on-1 messaging
-- **0:12 – 0:15** · Regional INR Job Board & Easy Apply tracking
-- **0:15 – 0:18** · Vercel Serverless + Supabase PostgreSQL 17 architecture & CI
-
----
-
 ## Screenshots
 
 ### 1. Public Landing Page
@@ -151,7 +138,6 @@ Professional_Networking_application/
 ├── docs/
 │   ├── ARCHITECTURE.md        # System architecture & API endpoint groups
 │   ├── WORKFLOW.md            # Step-by-step auth & user workflow
-│   ├── demo/                  # Walkthrough demo video (MP4)
 │   └── screenshots/           # Step-by-step working screenshots
 ├── scripts/
 │   └── build-public.js        # Copies src/main/webapp -> public/
