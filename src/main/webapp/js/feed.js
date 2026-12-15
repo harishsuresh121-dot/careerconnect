@@ -1,14 +1,114 @@
 /**
- * CareerConnect - News Feed & Posts Module with Full Post Sharing
+ * CareerConnect - News Feed, Post Sharing & Comment @Mentions Module
  */
 const Feed = {
   postsMap: {},
+  userDirectory: [],
+  directoryLoaded: false,
 
   async init() {
-    await this.loadSidebarProfile();
+    await Promise.all([
+      this.loadSidebarProfile(),
+      this.loadUserDirectory()
+    ]);
     await this.loadPosts();
     this.setupPostModal();
     this.setupShareModal();
+  },
+
+  escapeHtml(str = '') {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  },
+
+  resolveAvatar(avatar) {
+    const raw = typeof avatar === 'string' ? avatar.trim() : '';
+    if (!raw) return 'images/default-avatar.png';
+    if (/^(?:images\/)?avatar\d+\.png$/i.test(raw)) return 'images/default-avatar.png';
+    if (raw.startsWith('http') || raw.startsWith('/') || raw.startsWith('data:')) {
+      return raw;
+    }
+    return 'images/' + raw;
+  },
+
+  isLegacyBanner(banner) {
+    return /^(?:images\/)?banner\d+\.png$/i.test(String(banner || '').trim());
+  },
+
+  async loadUserDirectory() {
+    if (this.directoryLoaded && this.userDirectory.length > 0) return;
+    try {
+      const res = await fetch('/api/users/directory');
+      const data = await res.json();
+      if (data.success && Array.isArray(data.users)) {
+        this.userDirectory = data.users;
+        this.directoryLoaded = true;
+      }
+    } catch (e) {
+      console.warn('Could not preload user directory for mentions:', e);
+    }
+  },
+
+  /**
+   * Convert @mentions inside comment text into clickable profile pills with ID tooltips.
+   */
+  formatCommentWithMentions(rawText = '') {
+    let safe = this.escapeHtml(rawText);
+
+    // Build directory lookup sorted longest-name-first so full names match before first names
+    const users = [...this.userDirectory].sort((a, b) => (b.name || '').length - (a.name || '').length);
+    for (const u of users) {
+      if (!u.name) continue;
+      const escapedName = this.escapeHtml(u.name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const namePattern = new RegExp(`@${escapedName}(?:\\s*\\(#?ID\\s*${u.userId}\\))?(?![\\w])`, 'gi');
+      safe = safe.replace(
+        namePattern,
+        `<a href="user_profile.html?userId=${u.userId}" class="comment-mention" title="Profile ID #${u.userId}">@${this.escapeHtml(u.name)} <span style="font-size:10px;opacity:0.85;">#${u.userId}</span></a>`
+      );
+    }
+
+    // Highlight any fallback @id or @handle mentions not yet wrapped in an <a> tag
+    safe = safe.replace(/(^|[\s(>])@([a-zA-Z0-9_.-]+)/g, (match, prefix, handle) => {
+      return `${prefix}<span class="comment-mention">@${handle}</span>`;
+    });
+
+    return safe;
+  },
+
+  renderCommentItem(c) {
+    const avatar = this.resolveAvatar(c.authorAvatar);
+    const uid = c.userId || 0;
+    const headline = this.escapeHtml(c.authorHeadline || 'Professional at CareerConnect');
+    const authorName = this.escapeHtml(c.authorName || 'Member');
+    const formattedBody = this.formatCommentWithMentions(c.commentText || '');
+
+    return `
+      <div class="comment-item" id="comment-${c.commentId || Date.now()}" data-user-id="${uid}">
+        <a href="user_profile.html?userId=${uid}">
+          <img src="${avatar}" class="comment-avatar" alt="${authorName}" onerror="this.src='images/default-avatar.png'" />
+        </a>
+        <div class="comment-bubble">
+          <div class="comment-header-row">
+            <div>
+              <a href="user_profile.html?userId=${uid}" class="comment-author-name">${authorName}</a>
+              <span class="comment-user-badge" title="Member User ID">ID #${uid}</span>
+            </div>
+            <small style="color:var(--text-muted);font-size:10.5px;">${this.escapeHtml(c.formattedDate || 'Just now')}</small>
+          </div>
+          <div class="comment-author-headline">${headline}</div>
+          <div class="comment-text">${formattedBody}</div>
+          <div class="comment-actions-row">
+            <button type="button" class="comment-reply-action" data-post-id="${c.postId}" data-name="${authorName}">
+              <i class="fa-solid fa-at"></i> Mention / Reply
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
   },
 
   async loadSidebarProfile() {
@@ -26,8 +126,24 @@ const Feed = {
 
         if (nameEl) nameEl.textContent = p.name;
         if (headlineEl) headlineEl.textContent = p.headline || 'Professional at CareerConnect';
-        if (avatarEl && p.image) {
-          avatarEl.src = p.image.startsWith('http') ? p.image : 'images/' + p.image;
+        if (avatarEl) {
+          avatarEl.src = this.resolveAvatar(p.image || p.avatar || '');
+        }
+        const bannerEl = document.querySelector('.sidebar-profile-banner');
+        const heroEl = document.querySelector('.feed-hero');
+        if (bannerEl) {
+          const rawBanner = String(p.bannerImage || p.banner_image || '').trim();
+          const banner = rawBanner && !this.isLegacyBanner(rawBanner) ? rawBanner : '';
+          if (banner) {
+            const bannerUrl = (banner.startsWith('http') || banner.startsWith('/') || banner.startsWith('data:')) ? banner : 'images/' + banner;
+            bannerEl.style.backgroundImage = `url('${bannerUrl}')`;
+            bannerEl.style.backgroundSize = 'cover';
+            bannerEl.style.backgroundPosition = 'center';
+            if (heroEl) heroEl.classList.add('has-cover');
+          } else {
+            bannerEl.style.backgroundImage = '';
+            if (heroEl) heroEl.classList.remove('has-cover');
+          }
         }
         if (connCountEl) connCountEl.textContent = p.connectionCount || 0;
         if (postCountEl) postCountEl.textContent = p.postCount || 0;
@@ -42,7 +158,31 @@ const Feed = {
     if (!feedContainer) return;
 
     try {
-      feedContainer.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);"><i class="fa-solid fa-spinner fa-spin fa-2x"></i><p style="margin-top:10px;">Loading your updates...</p></div>';
+      feedContainer.innerHTML = `
+        <div class="post-skeleton" aria-hidden="true">
+          <div class="skeleton-head">
+            <span class="skeleton-avatar"></span>
+            <div class="skeleton-head-copy">
+              <span class="skeleton-line w-40"></span>
+              <span class="skeleton-line w-55 short"></span>
+            </div>
+          </div>
+          <span class="skeleton-line w-95"></span>
+          <span class="skeleton-line w-85"></span>
+          <span class="skeleton-line w-60"></span>
+        </div>
+        <div class="post-skeleton" aria-hidden="true">
+          <div class="skeleton-head">
+            <span class="skeleton-avatar"></span>
+            <div class="skeleton-head-copy">
+              <span class="skeleton-line w-35"></span>
+              <span class="skeleton-line w-50 short"></span>
+            </div>
+          </div>
+          <span class="skeleton-line w-90"></span>
+          <span class="skeleton-line w-75"></span>
+        </div>
+      `;
       const res = await fetch('/api/feed');
       const data = await res.json();
 
@@ -56,10 +196,10 @@ const Feed = {
         this.attachPostEvents();
       } else {
         feedContainer.innerHTML = `
-          <div class="card card-padded" style="text-align:center;padding:40px;">
-            <i class="fa-solid fa-newspaper" style="font-size:36px;color:var(--primary);margin-bottom:12px;"></i>
-            <h3>No posts in your feed yet</h3>
-            <p style="color:var(--text-muted);margin-top:6px;">Be the first to share an update, or connect with colleagues to see their posts!</p>
+          <div class="card feed-empty-state">
+            <span class="empty-icon" aria-hidden="true"><i class="fa-regular fa-comments"></i></span>
+            <h3>Your community is listening</h3>
+            <p>Be the first to share an update, or connect with colleagues to see their posts.</p>
           </div>
         `;
       }
@@ -69,10 +209,8 @@ const Feed = {
   },
 
   renderPostCard(p) {
-    const avatar = p.authorAvatar && p.authorAvatar.trim() !== ''
-      ? (p.authorAvatar.startsWith('http') ? p.authorAvatar : 'images/' + p.authorAvatar)
-      : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
-
+    this.postsMap[p.postId] = p;
+    const avatar = this.resolveAvatar(p.authorAvatar);
     const isAuthor = App.currentUser && App.currentUser.userId === p.userId;
 
     let mediaHtml = '';
@@ -90,7 +228,7 @@ const Feed = {
         <div class="post-file-attachment">
           <div class="post-file-info">
             <i class="fa-solid fa-file-pdf" style="font-size:22px;color:var(--danger);"></i>
-            <span>${p.fileUrl}</span>
+            <span>${this.escapeHtml(p.fileUrl)}</span>
           </div>
           <a href="files/${p.fileUrl}" target="_blank" class="btn btn-secondary btn-sm">
             <i class="fa-solid fa-download"></i> View / Download
@@ -99,49 +237,55 @@ const Feed = {
       `;
     }
 
-    const commentsHtml = p.comments && p.comments.length > 0
-      ? p.comments.map(c => `
-          <div class="comment-bubble">
-            <div class="comment-author-name">${c.authorName}</div>
-            <div class="comment-text">${c.commentText}</div>
-            <small style="color:var(--text-muted);font-size:10px;">${c.formattedDate}</small>
-          </div>
-        `).join('')
-      : '<p class="no-comments-text" style="color:var(--text-muted);font-size:12px;">No comments yet. Be the first to comment!</p>';
+    const likeCount = Number(p.likesCount) || 0;
+    const commentCount = p.comments ? p.comments.length : 0;
+    const likeLabel = likeCount === 1 ? 'like' : 'likes';
+    const commentLabel = commentCount === 1 ? 'comment' : 'comments';
+    const commentsHtml = commentCount > 0
+      ? p.comments.map(c => this.renderCommentItem(c)).join('')
+      : '<p class="no-comments-text" style="color:var(--text-muted);font-size:12px;">No comments yet. Type @ to mention a colleague!</p>';
 
     return `
       <article class="post-card" id="post-${p.postId}">
         <header class="post-header">
           <div class="post-author-info">
             <a href="user_profile.html?userId=${p.userId}">
-              <img src="${avatar}" class="post-author-avatar" alt="${p.authorName}" onerror="this.src='https://via.placeholder.com/48?text=User'" />
+              <img src="${avatar}" class="post-author-avatar" alt="${this.escapeHtml(p.authorName)}" onerror="this.src='images/default-avatar.png'" />
             </a>
             <div>
-              <a href="user_profile.html?userId=${p.userId}" class="post-author-name">${p.authorName}</a>
-              <div class="post-author-headline">${p.authorHeadline || 'Professional'}</div>
-              <div class="post-timestamp"><i class="fa-regular fa-clock"></i> ${p.formattedDate}</div>
+              <a href="user_profile.html?userId=${p.userId}" class="post-author-name">${this.escapeHtml(p.authorName)}</a>
+              <div class="post-author-headline">${this.escapeHtml(p.authorHeadline || 'Professional')}</div>
+              <div class="post-timestamp"><i class="fa-regular fa-clock"></i> ${this.escapeHtml(p.formattedDate)}</div>
             </div>
           </div>
           ${isAuthor ? `
-            <button class="btn btn-sm btn-secondary delete-post-btn" data-id="${p.postId}" title="Delete Post">
-              <i class="fa-solid fa-trash-can" style="color:var(--danger);"></i>
+            <button class="btn btn-sm btn-secondary delete-post-btn" data-id="${p.postId}" title="Delete post" aria-label="Delete post">
+              <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
             </button>
           ` : ''}
         </header>
 
         <div class="post-body">
-          <div class="post-text" style="white-space:pre-line;">${p.content}</div>
+          <div class="post-text" style="white-space:pre-line;">${this.escapeHtml(p.content)}</div>
           ${mediaHtml}
           ${fileHtml}
         </div>
 
         <div class="post-stats-bar">
-          <span><i class="fa-solid fa-thumbs-up" style="color:var(--primary);"></i> <span class="like-count" id="like-count-${p.postId}">${p.likesCount}</span> likes</span>
-          <span>${p.comments ? p.comments.length : 0} comments</span>
+          <span class="post-stat">
+            <span class="stat-icon like" aria-hidden="true"><i class="fa-solid fa-heart"></i></span>
+            <strong class="like-count" id="like-count-${p.postId}">${likeCount}</strong>
+            <span class="stat-label" id="like-label-${p.postId}">${likeLabel}</span>
+          </span>
+          <span class="post-stat">
+            <span class="stat-icon comment" aria-hidden="true"><i class="fa-regular fa-comment"></i></span>
+            <strong id="comment-count-${p.postId}">${commentCount}</strong>
+            <span class="stat-label" id="comment-label-${p.postId}">${commentLabel}</span>
+          </span>
         </div>
 
         <div class="post-reactions-row">
-          <button class="reaction-btn like-btn ${p.likedByCurrentUser ? 'liked' : ''}" data-id="${p.postId}">
+          <button class="reaction-btn like-btn ${p.likedByCurrentUser ? 'liked' : ''}" data-id="${p.postId}" aria-pressed="${p.likedByCurrentUser ? 'true' : 'false'}">
             <i class="fa-solid fa-thumbs-up"></i>
             <span>Like</span>
           </button>
@@ -157,7 +301,13 @@ const Feed = {
 
         <div class="comments-section" id="comments-box-${p.postId}" style="display:none;">
           <div class="comment-input-row">
-            <input type="text" class="comment-input" id="comment-input-${p.postId}" placeholder="Add a comment..." />
+            <div class="comment-input-wrap">
+              <ul class="mention-dropdown" id="mention-dropdown-${p.postId}"></ul>
+              <input type="text" class="comment-input" id="comment-input-${p.postId}" data-post-id="${p.postId}" placeholder="Add a comment... Type @ to mention someone" autocomplete="off" />
+            </div>
+            <button type="button" class="comment-mention-btn" data-post-id="${p.postId}" title="Mention a person (@)">
+              <i class="fa-solid fa-at"></i>
+            </button>
             <button class="btn btn-primary btn-sm submit-comment-btn" data-id="${p.postId}">Post</button>
           </div>
           <div class="comments-list" id="comments-list-${p.postId}">
@@ -168,7 +318,127 @@ const Feed = {
     `;
   },
 
+  showMentionDropdown(postId, filterQuery = '') {
+    const dropdown = document.getElementById(`mention-dropdown-${postId}`);
+    if (!dropdown) return;
+
+    const q = filterQuery.toLowerCase().trim();
+    const matches = this.userDirectory.filter(u =>
+      !q || (u.name && u.name.toLowerCase().includes(q)) || String(u.userId) === q
+    );
+
+    if (matches.length === 0) {
+      dropdown.classList.remove('show');
+      return;
+    }
+
+    dropdown.innerHTML = matches.map(u => `
+      <li class="mention-item" data-post-id="${postId}" data-name="${this.escapeHtml(u.name)}" data-user-id="${u.userId}">
+        <img src="${this.resolveAvatar(u.avatar)}" class="mention-item-avatar" alt="${this.escapeHtml(u.name)}" onerror="this.src='images/default-avatar.png'" />
+        <div style="min-width:0;flex:1;">
+          <div class="mention-item-name">${this.escapeHtml(u.name)}</div>
+          <div class="mention-item-id">ID #${u.userId} &bull; ${this.escapeHtml((u.headline || '').slice(0, 32))}</div>
+        </div>
+      </li>
+    `).join('');
+
+    dropdown.querySelectorAll('.mention-item').forEach(item => {
+      item.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        const name = item.getAttribute('data-name');
+        this.insertMention(postId, name);
+        dropdown.classList.remove('show');
+      });
+    });
+
+    dropdown.classList.add('show');
+  },
+
+  insertMention(postId, name) {
+    const input = document.getElementById(`comment-input-${postId}`);
+    if (!input) return;
+
+    const val = input.value;
+    const lastAt = val.lastIndexOf('@');
+    if (lastAt !== -1) {
+      input.value = `${val.slice(0, lastAt)}@${name} `;
+    } else {
+      const spacer = val.length > 0 && !val.endsWith(' ') ? ' ' : '';
+      input.value = `${val}${spacer}@${name} `;
+    }
+    input.focus();
+  },
+
+  async submitComment(postId) {
+    const input = document.getElementById(`comment-input-${postId}`);
+    if (!input || !input.value.trim()) return;
+
+    const text = input.value.trim();
+    try {
+      const form = new URLSearchParams();
+      form.append('postId', postId);
+      form.append('commentText', text);
+      const res = await fetch('/api/posts/comment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: form.toString()
+      });
+      const data = await res.json();
+      if (data.success) {
+        input.value = '';
+        const list = document.getElementById(`comments-list-${postId}`);
+        if (list) {
+          const noComments = list.querySelector('.no-comments-text');
+          if (noComments) noComments.remove();
+
+          const c = data.comment || {
+            commentId: Date.now(),
+            postId,
+            userId: App.currentUser.userId,
+            authorName: App.currentUser.name,
+            authorHeadline: App.currentUser.headline || 'Professional',
+            authorAvatar: App.currentUser.avatar || '',
+            commentText: text,
+            formattedDate: 'Just now'
+          };
+
+          list.insertAdjacentHTML('beforeend', this.renderCommentItem(c));
+          this.attachCommentReplyEvents(list);
+        }
+
+        const countEl = document.getElementById(`comment-count-${postId}`);
+        if (countEl) {
+          const next = parseInt(countEl.textContent || '0', 10) + 1;
+          countEl.textContent = next;
+          const labelEl = document.getElementById(`comment-label-${postId}`);
+          if (labelEl) labelEl.textContent = next === 1 ? 'comment' : 'comments';
+        }
+        App.toast('Comment posted!', 'success');
+      } else {
+        App.toast(data.error || 'Failed to post comment', 'error');
+      }
+    } catch (e) {
+      App.toast('Failed to post comment', 'error');
+    }
+  },
+
+  attachCommentReplyEvents(scope = document) {
+    scope.querySelectorAll('.comment-reply-action').forEach(btn => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => {
+        const postId = btn.getAttribute('data-post-id');
+        const name = btn.getAttribute('data-name');
+        const box = document.getElementById(`comments-box-${postId}`);
+        if (box) box.style.display = 'block';
+        this.insertMention(postId, name);
+      });
+    });
+  },
+
   attachPostEvents() {
+    this.loadUserDirectory();
+
     // Like button
     document.querySelectorAll('.like-btn').forEach(btn => {
       btn.addEventListener('click', async () => {
@@ -184,10 +454,14 @@ const Feed = {
           const data = await res.json();
           if (data.success) {
             btn.classList.toggle('liked', data.liked);
+            btn.setAttribute('aria-pressed', data.liked ? 'true' : 'false');
             const countEl = document.getElementById(`like-count-${postId}`);
             if (countEl) {
-              let cur = parseInt(countEl.textContent || '0');
-              countEl.textContent = data.liked ? cur + 1 : Math.max(0, cur - 1);
+              const cur = parseInt(countEl.textContent || '0', 10);
+              const next = data.liked ? cur + 1 : Math.max(0, cur - 1);
+              countEl.textContent = next;
+              const labelEl = document.getElementById(`like-label-${postId}`);
+              if (labelEl) labelEl.textContent = next === 1 ? 'like' : 'likes';
             }
           }
         } catch (e) {
@@ -202,10 +476,66 @@ const Feed = {
         const postId = btn.getAttribute('data-id');
         const box = document.getElementById(`comments-box-${postId}`);
         if (box) {
-          box.style.display = box.style.display === 'none' ? 'block' : 'none';
+          const opening = box.style.display === 'none';
+          box.style.display = opening ? 'block' : 'none';
+          if (opening) {
+            const input = document.getElementById(`comment-input-${postId}`);
+            if (input) input.focus();
+          }
         }
       });
     });
+
+    // @Mention input & toolbar triggers
+    document.querySelectorAll('.comment-input').forEach(input => {
+      const postId = input.getAttribute('data-post-id');
+      input.addEventListener('input', () => {
+        const val = input.value;
+        const match = val.match(/@([a-zA-Z0-9\s]*)$/);
+        if (match) {
+          this.showMentionDropdown(postId, match[1]);
+        } else {
+          const dd = document.getElementById(`mention-dropdown-${postId}`);
+          if (dd) dd.classList.remove('show');
+        }
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const dd = document.getElementById(`mention-dropdown-${postId}`);
+          if (dd) dd.classList.remove('show');
+          this.submitComment(postId);
+        } else if (e.key === 'Escape') {
+          const dd = document.getElementById(`mention-dropdown-${postId}`);
+          if (dd) dd.classList.remove('show');
+        }
+      });
+      input.addEventListener('blur', () => {
+        setTimeout(() => {
+          const dd = document.getElementById(`mention-dropdown-${postId}`);
+          if (dd) dd.classList.remove('show');
+        }, 150);
+      });
+    });
+
+    document.querySelectorAll('.comment-mention-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const postId = btn.getAttribute('data-post-id');
+        const dd = document.getElementById(`mention-dropdown-${postId}`);
+        if (dd && dd.classList.contains('show')) {
+          dd.classList.remove('show');
+        } else {
+          const input = document.getElementById(`comment-input-${postId}`);
+          if (input && !input.value.endsWith('@')) {
+            input.value += (input.value && !input.value.endsWith(' ') ? ' ' : '') + '@';
+          }
+          if (input) input.focus();
+          this.showMentionDropdown(postId, '');
+        }
+      });
+    });
+
+    this.attachCommentReplyEvents();
 
     // Share button
     document.querySelectorAll('.share-btn').forEach(btn => {
@@ -216,44 +546,11 @@ const Feed = {
       });
     });
 
-    // Submit comment
+    // Submit comment button
     document.querySelectorAll('.submit-comment-btn').forEach(btn => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', () => {
         const postId = btn.getAttribute('data-id');
-        const input = document.getElementById(`comment-input-${postId}`);
-        if (!input || !input.value.trim()) return;
-
-        const text = input.value.trim();
-        try {
-          const form = new URLSearchParams();
-          form.append('postId', postId);
-          form.append('commentText', text);
-          const res = await fetch('/api/posts/comment', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: form.toString()
-          });
-          const data = await res.json();
-          if (data.success) {
-            input.value = '';
-            const list = document.getElementById(`comments-list-${postId}`);
-            if (list) {
-              const noComments = list.querySelector('.no-comments-text');
-              if (noComments) noComments.remove();
-              const cDiv = document.createElement('div');
-              cDiv.className = 'comment-bubble';
-              cDiv.innerHTML = `
-                <div class="comment-author-name">${App.currentUser.name}</div>
-                <div class="comment-text">${text}</div>
-                <small style="color:var(--text-muted);font-size:10px;">Just now</small>
-              `;
-              list.appendChild(cDiv);
-            }
-            App.toast('Comment posted!', 'success');
-          }
-        } catch (e) {
-          App.toast('Failed to post comment', 'error');
-        }
+        this.submitComment(postId);
       });
     });
 
@@ -263,12 +560,15 @@ const Feed = {
         if (!confirm('Are you sure you want to delete this post?')) return;
         const postId = btn.getAttribute('data-id');
         try {
-          const form = new URLSearchParams();
-          form.append('postId', postId);
-          await fetch('/DeletePostServlet?postId=' + postId);
-          const card = document.getElementById(`post-${postId}`);
-          if (card) card.remove();
-          App.toast('Post deleted', 'success');
+          const res = await fetch('/DeletePostServlet?postId=' + postId);
+          const data = await res.json();
+          if (data.success) {
+            const card = document.getElementById(`post-${postId}`);
+            if (card) card.remove();
+            App.toast('Post deleted', 'success');
+          } else {
+            App.toast(data.error || 'Failed to delete post', 'error');
+          }
         } catch (e) {
           App.toast('Failed to delete post', 'error');
         }
@@ -296,14 +596,9 @@ const Feed = {
 
     if (authorEl) authorEl.textContent = post.authorName;
     if (headlineEl) headlineEl.textContent = post.authorHeadline || 'Professional';
-    if (avatarEl) {
-      avatarEl.src = post.authorAvatar && post.authorAvatar.trim() !== ''
-        ? (post.authorAvatar.startsWith('http') ? post.authorAvatar : 'images/' + post.authorAvatar)
-        : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
-    }
+    if (avatarEl) avatarEl.src = this.resolveAvatar(post.authorAvatar);
     if (contentEl) contentEl.textContent = post.content;
 
-    // Build Share URLs
     const postUrl = `${window.location.origin}/feed.html#post-${postId}`;
     const shareText = `Check out this update by ${post.authorName} on CareerConnect: "${post.content.length > 100 ? post.content.substring(0, 100) + '...' : post.content}"`;
 
@@ -327,7 +622,6 @@ const Feed = {
       emailLink.href = `mailto:?subject=${encodeURIComponent('CareerConnect Post by ' + post.authorName)}&body=${encodeURIComponent(shareText + '\n\nRead more at: ' + postUrl)}`;
     }
 
-    // Direct Message Button
     const directMsgBtn = document.getElementById('sendDirectMsgBtn');
     if (directMsgBtn) {
       directMsgBtn.onclick = () => {
@@ -335,7 +629,6 @@ const Feed = {
       };
     }
 
-    // Copy Link Button
     const copyBtn = document.getElementById('copyShareLinkBtn');
     if (copyBtn) {
       copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy Post Link';
@@ -456,7 +749,7 @@ const Feed = {
           App.toast('Network error creating post', 'error');
         } finally {
           submitBtn.disabled = false;
-          submitBtn.innerHTML = 'Post';
+          submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Publish post';
         }
       });
     }

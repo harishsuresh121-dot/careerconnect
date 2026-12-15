@@ -29,7 +29,9 @@
 
 .network-card-banner {
   height: 52px;
-  background: linear-gradient(135deg, #0a66c2 0%, #004182 100%);
+  background:
+    radial-gradient(circle at 82% 0%, rgba(238, 185, 128, 0.55) 0, transparent 46%),
+    linear-gradient(120deg, #124a3f 0%, #1c6656 55%, #2a7a66 100%);
 }
 
 .network-avatar-wrap {
@@ -106,4 +108,17 @@
 .invitation-actions {
   display: flex;
   gap: 8px;
+}
+
+/* ====================================================================
+   DARK THEME
+   ==================================================================== */
+html[data-theme="dark"] .network-avatar-img {
+  border-color: var(--bg-card);
+  background: #1c2b27;
+}
+html[data-theme="dark"] .network-card-banner {
+  background:
+    radial-gradient(circle at 82% 0%, rgba(238, 185, 128, 0.35) 0, transparent 46%),
+    linear-gradient(120deg, #123a32 0%, #185848 55%, #22705e 100%);
 }

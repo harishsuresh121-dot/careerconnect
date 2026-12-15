@@ -4,11 +4,26 @@
 const Profile = {
   currentProfile: null,
 
+  resolveAvatar(avatar) {
+    const raw = typeof avatar === 'string' ? avatar.trim() : '';
+    if (!raw) return 'images/default-avatar.png';
+    if (/^(?:images\/)?avatar\d+\.png$/i.test(raw)) return 'images/default-avatar.png';
+    if (raw.startsWith('http') || raw.startsWith('/') || raw.startsWith('data:')) return raw;
+    return 'images/' + raw;
+  },
+
+  normalizeBanner(banner) {
+    const raw = typeof banner === 'string' ? banner.trim() : '';
+    if (!raw) return '';
+    return /^(?:images\/)?banner\d+\.png$/i.test(raw) ? '' : raw;
+  },
+
   async init(userId = null) {
     await this.loadProfileData(userId);
     this.setupEditProfileModal();
     this.setupSkillModal();
     this.setupAvatarUpload();
+    this.setupBannerUpload();
   },
 
   async loadProfileData(userId = null) {
@@ -17,9 +32,14 @@ const Profile = {
       const res = await fetch(url);
       const data = await res.json();
       if (data.success && data.profile) {
-        this.currentProfile = data.profile;
-        this.renderProfile(data.profile, data.isSelf);
-        this.loadUserPosts(data.profile.userId);
+        const safeBanner = this.normalizeBanner(data.profile.bannerImage || data.profile.banner_image || '');
+        const profile = Object.assign({}, data.profile, {
+          bannerImage: safeBanner,
+          banner_image: safeBanner
+        });
+        this.currentProfile = profile;
+        this.renderProfile(profile, data.isSelf);
+        this.loadUserPosts(profile.userId);
       } else {
         App.toast('Profile not found', 'error');
       }
@@ -38,6 +58,7 @@ const Profile = {
     const eduEl = document.getElementById('profileEducation');
     const connCountEl = document.getElementById('profileConnCount');
     const avatarImg = document.getElementById('profileAvatarImg');
+    const bannerHero = document.getElementById('profileBannerHero');
 
     if (nameEl) nameEl.textContent = p.name;
     if (headlineEl) headlineEl.textContent = p.headline || 'Professional at CareerConnect';
@@ -47,8 +68,20 @@ const Profile = {
     if (eduEl) eduEl.innerHTML = `<i class="fa-solid fa-graduation-cap"></i> ${p.education || 'Education not specified'}`;
     if (connCountEl) connCountEl.textContent = `${p.connectionCount || 0} connections`;
 
-    if (avatarImg && p.image) {
-      avatarImg.src = p.image.startsWith('http') ? p.image : 'images/' + p.image;
+    if (avatarImg) {
+      avatarImg.src = this.resolveAvatar(p.image || p.avatar || '');
+    }
+
+    if (bannerHero) {
+      const banner = this.normalizeBanner(p.bannerImage || p.banner_image || '');
+      if (banner) {
+        const bannerUrl = (banner.startsWith('http') || banner.startsWith('/') || banner.startsWith('data:')) ? banner : 'images/' + banner;
+        bannerHero.style.backgroundImage = `url('${bannerUrl}')`;
+        bannerHero.classList.add('has-cover');
+      } else {
+        bannerHero.style.backgroundImage = '';
+        bannerHero.classList.remove('has-cover');
+      }
     }
 
     // Render Skills
@@ -183,6 +216,16 @@ const Profile = {
             App.toast('Profile updated successfully!', 'success');
             modal.classList.remove('show');
             await this.loadProfileData(this.currentProfile.userId);
+
+            const savedLocation = String(formData.get('location') || '').trim();
+            if (savedLocation && App.currentUser) {
+              App.currentLocation = savedLocation;
+              App.currentUser.location = savedLocation;
+              localStorage.setItem('cc_user_location', savedLocation);
+              localStorage.setItem('cc_user', JSON.stringify(App.currentUser));
+              document.dispatchEvent(new CustomEvent('cc:locationchange', { detail: { location: savedLocation } }));
+            }
+
             App.renderNavbar();
           } else {
             App.toast(data.error || 'Failed to update profile', 'error');
@@ -243,8 +286,14 @@ const Profile = {
     if (avatarInput) {
       avatarInput.addEventListener('change', async () => {
         if (avatarInput.files.length === 0) return;
+        const file = avatarInput.files[0];
+        if (!file.type.startsWith('image/')) {
+          App.toast('Please select an image file', 'error');
+          avatarInput.value = '';
+          return;
+        }
         const formData = new FormData();
-        formData.append('photo', avatarInput.files[0]);
+        formData.append('photo', file);
 
         App.toast('Uploading avatar...', 'info');
         try {
@@ -257,12 +306,60 @@ const Profile = {
             App.toast('Avatar updated!', 'success');
             const avatarImg = document.getElementById('profileAvatarImg');
             if (avatarImg) avatarImg.src = data.imageUrl;
+            if (this.currentProfile) this.currentProfile.image = data.imageUrl;
+            if (App.currentUser) {
+              App.currentUser.avatar = data.imageUrl;
+              localStorage.setItem('cc_user', JSON.stringify(App.currentUser));
+            }
             App.renderNavbar();
           } else {
             App.toast(data.error || 'Failed to upload photo', 'error');
           }
         } catch (e) {
           App.toast('Failed to upload image', 'error');
+        } finally {
+          avatarInput.value = '';
+        }
+      });
+    }
+  },
+
+  setupBannerUpload() {
+    const bannerInput = document.getElementById('bannerFileInput');
+    if (bannerInput) {
+      bannerInput.addEventListener('change', async () => {
+        if (bannerInput.files.length === 0) return;
+        const file = bannerInput.files[0];
+        if (!file.type.startsWith('image/')) {
+          App.toast('Please select an image file', 'error');
+          bannerInput.value = '';
+          return;
+        }
+        const formData = new FormData();
+        formData.append('banner', file);
+
+        App.toast('Uploading cover photo...', 'info');
+        try {
+          const res = await fetch('/api/profile/banner', {
+            method: 'POST',
+            body: formData
+          });
+          const data = await res.json();
+          if (data.success) {
+            App.toast('Cover photo updated!', 'success');
+            const bannerHero = document.getElementById('profileBannerHero');
+            if (bannerHero) {
+              bannerHero.style.backgroundImage = `url('${data.imageUrl}')`;
+              bannerHero.classList.add('has-cover');
+            }
+            if (this.currentProfile) this.currentProfile.bannerImage = data.imageUrl;
+          } else {
+            App.toast(data.error || 'Failed to upload cover photo', 'error');
+          }
+        } catch (e) {
+          App.toast('Failed to upload image', 'error');
+        } finally {
+          bannerInput.value = '';
         }
       });
     }

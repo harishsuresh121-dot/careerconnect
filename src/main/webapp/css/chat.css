@@ -207,3 +207,25 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ====================================================================
+   DARK THEME
+   ==================================================================== */
+html[data-theme="dark"] .chat-thread-item:hover,
+html[data-theme="dark"] .chat-thread-item.active { background: #1f2f2a; }
+html[data-theme="dark"] .chat-main-panel { background: var(--bg-card); }
+html[data-theme="dark"] .chat-window-body { background: #111b18; }
+html[data-theme="dark"] .chat-bubble.sent { background: #1f7a68; color: #ffffff; }
+html[data-theme="dark"] .chat-bubble.received {
+  background: #1c2b27;
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+html[data-theme="dark"] .chat-window-footer { background: var(--bg-card); }
+html[data-theme="dark"] .chat-text-input {
+  background: var(--bg-input);
+  color: var(--text-main);
+}
+html[data-theme="dark"] .chat-text-input::placeholder { color: var(--text-muted); }
+html[data-theme="dark"] .chat-file-label:hover { background: #2b4039; }
+

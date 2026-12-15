@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quick Dashboard | CareerConnect</title>
+  <link rel="icon" type="image/png" href="images/logo.png" />
+  <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
@@ -14,7 +16,7 @@
       margin-top: 24px;
     }
     .dash-card {
-      background: white;
+      background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
       padding: 24px;
@@ -41,6 +43,27 @@
       font-size: 20px;
       margin-bottom: 14px;
     }
+    .dash-card-link {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-top: 14px;
+    }
+    .dash-icon-feed { background: #e6f4ea; color: #057642; }
+    .dash-link-feed { color: #057642; }
+    .dash-icon-network { background: #fef0db; color: #b25e00; }
+    .dash-link-network { color: #b25e00; }
+    .dash-icon-messages { background: #f3e8ff; color: #7e22ce; }
+    .dash-link-messages { color: #7e22ce; }
+    .dash-icon-jobs { background: #fde8e8; color: #d11124; }
+    .dash-link-jobs { color: #d11124; }
+    html[data-theme="dark"] .dash-icon-feed { background: #173327; color: #6fcf97; }
+    html[data-theme="dark"] .dash-link-feed { color: #6fcf97; }
+    html[data-theme="dark"] .dash-icon-network { background: #3a2a17; color: #f0b46a; }
+    html[data-theme="dark"] .dash-link-network { color: #f0b46a; }
+    html[data-theme="dark"] .dash-icon-messages { background: #2d2140; color: #c39bf5; }
+    html[data-theme="dark"] .dash-link-messages { color: #c39bf5; }
+    html[data-theme="dark"] .dash-icon-jobs { background: #3b2021; color: #f38b86; }
+    html[data-theme="dark"] .dash-link-jobs { color: #f38b86; }
   </style>
 </head>
 <body>
@@ -66,9 +89,9 @@
         <span style="font-size: 12.5px; font-weight: 700; color: var(--primary); margin-top: 14px;">Open Profile &rarr;</span>
       </a>
 
-      <a href="feed.html" class="dash-card">
+      <a href="feed.html" class="dash-card dash-card-feed">
         <div>
-          <div class="dash-icon-box" style="background:#e6f4ea; color:#057642;">
+          <div class="dash-icon-box dash-icon-feed">
             <i class="fa-solid fa-newspaper"></i>
           </div>
           <h3 style="font-size: 16px; font-weight: 700;">News Feed</h3>
@@ -76,12 +99,12 @@
             Read technical posts, upload images and PDF attachments, like and comment.
           </p>
         </div>
-        <span style="font-size: 12.5px; font-weight: 700; color:#057642; margin-top: 14px;">Go to Feed &rarr;</span>
+        <span class="dash-card-link dash-link-feed">Go to Feed &rarr;</span>
       </a>
 
-      <a href="network.html" class="dash-card">
+      <a href="network.html" class="dash-card dash-card-network">
         <div>
-          <div class="dash-icon-box" style="background:#fef0db; color:#b25e00;">
+          <div class="dash-icon-box dash-icon-network">
             <i class="fa-solid fa-user-group"></i>
           </div>
           <h3 style="font-size: 16px; font-weight: 700;">My Network</h3>
@@ -89,12 +112,12 @@
             Accept connection invitations, discover recommendations, and browse contacts.
           </p>
         </div>
-        <span style="font-size: 12.5px; font-weight: 700; color:#b25e00; margin-top: 14px;">View Network &rarr;</span>
+        <span class="dash-card-link dash-link-network">View Network &rarr;</span>
       </a>
 
-      <a href="messages.html" class="dash-card">
+      <a href="messages.html" class="dash-card dash-card-messages">
         <div>
-          <div class="dash-icon-box" style="background:#f3e8ff; color:#7e22ce;">
+          <div class="dash-icon-box dash-icon-messages">
             <i class="fa-solid fa-comments"></i>
           </div>
           <h3 style="font-size: 16px; font-weight: 700;">Direct Messaging</h3>
@@ -102,12 +125,12 @@
             Real-time chat messenger with live 3s polling and photo previews.
           </p>
         </div>
-        <span style="font-size: 12.5px; font-weight: 700; color:#7e22ce; margin-top: 14px;">Open Inbox &rarr;</span>
+        <span class="dash-card-link dash-link-messages">Open Inbox &rarr;</span>
       </a>
 
-      <a href="jobs.html" class="dash-card">
+      <a href="jobs.html" class="dash-card dash-card-jobs">
         <div>
-          <div class="dash-icon-box" style="background:#fde8e8; color:#d11124;">
+          <div class="dash-icon-box dash-icon-jobs">
             <i class="fa-solid fa-briefcase"></i>
           </div>
           <h3 style="font-size: 16px; font-weight: 700;">Job Opportunities</h3>
@@ -115,7 +138,7 @@
             Explore verified job postings from top tech employers or post an opening.
           </p>
         </div>
-        <span style="font-size: 12.5px; font-weight: 700; color:#d11124; margin-top: 14px;">Browse Jobs &rarr;</span>
+        <span class="dash-card-link dash-link-jobs">Browse Jobs &rarr;</span>
       </a>
     </div>
   </main>

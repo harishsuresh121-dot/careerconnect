@@ -6,8 +6,29 @@ const Chat = {
   pollTimer: null,
 
   async init(initialReceiverId = null) {
-    await this.loadConversations(initialReceiverId);
+    const receiverId = initialReceiverId ? parseInt(initialReceiverId, 10) : null;
+    await this.loadConversations(receiverId);
     this.setupMessageForm();
+    await this.prefillSharedPost();
+  },
+
+  async prefillSharedPost() {
+    const params = new URLSearchParams(window.location.search);
+    const sharePostId = params.get('sharePostId');
+    if (!sharePostId) return;
+    try {
+      const res = await fetch('/api/feed');
+      const data = await res.json();
+      const post = data.success && data.posts ? data.posts.find(p => String(p.postId) === String(sharePostId)) : null;
+      const input = document.getElementById('chatTextInput');
+      if (post && input) {
+        const snippet = post.content.length > 100 ? `${post.content.slice(0, 100)}...` : post.content;
+        input.value = `Check out this post by ${post.authorName}: "${snippet}" (${window.location.origin}/feed.html#post-${post.postId})`;
+        input.focus();
+      }
+    } catch (e) {
+      console.warn('Could not load shared post preview:', e);
+    }
   },
 
   async loadConversations(selectReceiverId = null) {
@@ -20,13 +41,13 @@ const Chat = {
 
       if (data.success && data.connections && data.connections.length > 0) {
         listEl.innerHTML = data.connections.map(c => {
-          const avatar = c.otherUserAvatar && c.otherUserAvatar.trim() !== ''
+          const avatar = c.otherUserAvatar && c.otherUserAvatar.trim() !== '' && !/^(?:images\/)?avatar\d+\.png$/i.test(c.otherUserAvatar.trim())
             ? (c.otherUserAvatar.startsWith('http') ? c.otherUserAvatar : 'images/' + c.otherUserAvatar)
-            : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+            : 'images/default-avatar.png';
 
           return `
             <li class="chat-thread-item ${selectReceiverId == c.otherUserId ? 'active' : ''}" data-id="${c.otherUserId}" id="thread-${c.otherUserId}">
-              <img src="${avatar}" class="thread-avatar" alt="${c.otherUserName}" onerror="this.src='https://via.placeholder.com/44?text=User'" />
+              <img src="${avatar}" class="thread-avatar" alt="${c.otherUserName}" onerror="this.src='images/default-avatar.png'" />
               <div class="thread-details">
                 <div class="thread-name">
                   <span>${c.otherUserName}</span>
@@ -76,6 +97,17 @@ const Chat = {
     this.pollTimer = setInterval(() => this.fetchMessages(true), 3000);
   },
 
+  formatMessageTime(message) {
+    const raw = message && (message.sentAt || message.createdAt || message.msg_date);
+    const local = typeof App !== 'undefined' ? App.formatLocalTime(raw) : '';
+    return local || (message && message.formattedTime) || '';
+  },
+
+  formatMessageTitle(message) {
+    const raw = message && (message.sentAt || message.createdAt || message.msg_date);
+    return typeof App !== 'undefined' ? App.formatLocalTime(raw, true) : '';
+  },
+
   async fetchMessages(isPolling = false) {
     if (!this.activeReceiverId) return;
     const bodyEl = document.getElementById('chatMessagesBody');
@@ -93,13 +125,22 @@ const Chat = {
 
           if (titleEl) titleEl.textContent = data.receiver.name;
           if (headlineEl) headlineEl.textContent = data.receiver.headline || 'Professional';
-          if (avatarEl && data.receiver.avatar) {
-            avatarEl.src = data.receiver.avatar.startsWith('http') ? data.receiver.avatar : 'images/' + data.receiver.avatar;
+          if (avatarEl) {
+            const rAvatar = (data.receiver.avatar || '').trim();
+            const validAvatar = rAvatar && !/^(?:images\/)?avatar\d+\.png$/i.test(rAvatar) ? rAvatar : '';
+            avatarEl.src = validAvatar
+              ? (validAvatar.startsWith('http') || validAvatar.startsWith('/') || validAvatar.startsWith('data:') ? validAvatar : 'images/' + validAvatar)
+              : 'images/default-avatar.png';
           }
         }
 
         if (data.messages && data.messages.length > 0) {
-          bodyEl.innerHTML = data.messages.map(m => {
+          const orderedMessages = data.messages.slice().sort((a, b) => {
+            const aTime = new Date(a.sentAt || a.msg_date || 0).getTime();
+            const bTime = new Date(b.sentAt || b.msg_date || 0).getTime();
+            return aTime - bTime;
+          });
+          bodyEl.innerHTML = orderedMessages.map(m => {
             const isSent = m.senderId === App.currentUser.userId;
             let imgHtml = '';
             if (m.image && m.image.trim() !== '') {
@@ -110,7 +151,7 @@ const Chat = {
               <div class="chat-bubble ${isSent ? 'sent' : 'received'}">
                 ${m.content ? `<div>${m.content}</div>` : ''}
                 ${imgHtml}
-                <span class="chat-msg-time">${m.formattedTime}</span>
+                <span class="chat-msg-time" title="${App.escapeHtml(this.formatMessageTitle(m))}">${App.escapeHtml(this.formatMessageTime(m))}</span>
               </div>
             `;
           }).join('');
@@ -168,8 +209,12 @@ const Chat = {
             await this.fetchMessages();
             const bodyEl = document.getElementById('chatMessagesBody');
             if (bodyEl) bodyEl.scrollTop = bodyEl.scrollHeight;
+          } else {
+            if (input) input.value = text;
+            App.toast(data.error || 'Failed to send message', 'error');
           }
         } catch (e) {
+          if (input) input.value = text;
           App.toast('Failed to send message', 'error');
         }
       });

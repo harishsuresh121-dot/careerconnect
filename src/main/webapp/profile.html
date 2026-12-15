@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Profile | CareerConnect</title>
+  <link rel="icon" type="image/png" href="images/logo.png" />
+  <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/profile.css" />
   <link rel="stylesheet" href="css/feed.css" />
@@ -15,11 +17,16 @@
   <main class="main-wrapper single-col-layout">
     <!-- 1. PROFILE HERO CARD -->
     <article class="card profile-main-card">
-      <div class="profile-banner-hero"></div>
+      <div class="profile-banner-hero" id="profileBannerHero">
+        <label for="bannerFileInput" class="profile-banner-edit-btn" title="Change cover photo">
+          <i class="fa-solid fa-camera"></i> <span>Edit cover</span>
+        </label>
+        <input type="file" id="bannerFileInput" accept="image/*" style="display:none;" />
+      </div>
       
       <div class="profile-avatar-container">
-        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" 
-             id="profileAvatarImg" class="profile-hero-avatar" alt="Profile Avatar" onerror="this.src='https://via.placeholder.com/140?text=User'" />
+        <img src="images/default-avatar.png" 
+             id="profileAvatarImg" class="profile-hero-avatar" alt="Profile Avatar" onerror="this.src='images/default-avatar.png'" />
         <label for="avatarFileInput" class="profile-avatar-edit-btn" title="Change profile picture">
           <i class="fa-solid fa-camera"></i>
         </label>
@@ -172,7 +179,7 @@
 
           <div class="share-quote-box">
             <div class="share-quote-header">
-              <img src="" id="shareOriginalAvatar" class="share-quote-avatar" alt="Author" onerror="this.src='https://via.placeholder.com/36?text=User'" />
+              <img src="" id="shareOriginalAvatar" class="share-quote-avatar" alt="Author" onerror="this.src='images/default-avatar.png'" />
               <div>
                 <div class="share-quote-author" id="shareOriginalAuthor">Author Name</div>
                 <div class="share-quote-headline" id="shareOriginalHeadline">Headline</div>

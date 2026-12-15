@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Search Results | CareerConnect</title>
+  <link rel="icon" type="image/png" href="images/logo.png" />
+  <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/network.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -42,16 +44,16 @@
 
         if (data.success && data.users && data.users.length > 0) {
           grid.innerHTML = data.users.map(u => {
-            const avatar = u.avatar && u.avatar.trim() !== ''
+            const avatar = u.avatar && u.avatar.trim() !== '' && !/^(?:images\/)?avatar\d+\.png$/i.test(u.avatar.trim())
               ? (u.avatar.startsWith('http') ? u.avatar : 'images/' + u.avatar)
-              : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+              : 'images/default-avatar.png';
 
             return `
               <div class="network-user-card" id="rec-${u.userId}">
                 <div class="network-card-banner"></div>
                 <div class="network-avatar-wrap">
                   <a href="user_profile.html?userId=${u.userId}">
-                    <img src="${avatar}" class="network-avatar-img" alt="${u.name}" onerror="this.src='https://via.placeholder.com/64?text=User'" />
+                    <img src="${avatar}" class="network-avatar-img" alt="${u.name}" onerror="this.src='images/default-avatar.png'" />
                   </a>
                 </div>
                 <div class="network-card-body">

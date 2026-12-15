@@ -3,139 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CareerConnect - Professional Networking Platform</title>
+  <meta name="description" content="Build meaningful connections, share your perspective, and discover your next career opportunity with CareerConnect." />
+  <title>CareerConnect — Your next chapter starts here</title>
+  <link rel="icon" type="image/png" href="images/logo.png" />
+  <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/landing.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <style>
-    .hero-section {
-      padding: 60px 20px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 40px;
-      align-items: center;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-    .hero-title {
-      font-size: 48px;
-      font-weight: 800;
-      color: #004182;
-      line-height: 1.15;
-      letter-spacing: -1px;
-    }
-    .hero-subtitle {
-      font-size: 18px;
-      color: var(--text-secondary);
-      margin: 20px 0 32px;
-      line-height: 1.5;
-    }
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 24px;
-      max-width: 1200px;
-      margin: 40px auto 80px;
-      padding: 0 20px;
-    }
-    .feature-box {
-      background: white;
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 28px;
-      box-shadow: var(--shadow-sm);
-      transition: var(--transition-normal);
-    }
-    .feature-box:hover {
-      box-shadow: var(--shadow-md);
-      transform: translateY(-4px);
-    }
-    .feature-icon-circle {
-      width: 52px;
-      height: 52px;
-      border-radius: var(--radius-sm);
-      background: var(--primary-light);
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      margin-bottom: 18px;
-    }
-    @media (max-width: 860px) {
-      .hero-section {
-        grid-template-columns: 1fr;
-        text-align: center;
-      }
-      .hero-title { font-size: 36px; }
-    }
-  </style>
 </head>
-<body>
+<body class="landing-page">
   <div id="navbar-root"></div>
-
-  <main class="main-wrapper" style="padding: 0;">
-    <section class="hero-section">
-      <div>
-        <h1 class="hero-title">Welcome to your professional community</h1>
-        <p class="hero-subtitle">
-          Connect with industry leaders, share technical milestones, discover job opportunities, and build your professional brand powered by <strong>Java</strong>, <strong>JavaScript</strong>, and <strong>Oracle Database</strong>.
-        </p>
-        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
-          <a href="register.html" class="btn btn-primary btn-lg">Join CareerConnect</a>
-          <a href="login.html" class="btn btn-outline btn-lg">Sign In with Demo</a>
+  <main>
+    <section class="landing-hero">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="status-dot"></span> A little connection. A world of possibility.</span>
+        <h1>Your next chapter<br>starts with <em>a connection.</em></h1>
+        <p>A place for ambitious people to exchange ideas, build meaningful relationships, and find work that moves them forward.</p>
+        <div class="hero-actions">
+          <a href="register.html" class="btn btn-primary btn-lg">Find your community <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <a href="login.html" class="btn btn-outline btn-lg">Sign in</a>
         </div>
+        <div class="hero-note"><i class="fa-regular fa-circle-check" aria-hidden="true"></i> Your ideas. Your network. Your next opportunity.</div>
       </div>
-      <div style="text-align: center;">
-        <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&auto=format&fit=crop&q=80" 
-             style="width: 100%; max-width: 500px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);" 
-             alt="Professional Collaboration" />
-      </div>
-    </section>
-
-    <section class="features-grid">
-      <div class="feature-box">
-        <div class="feature-icon-circle"><i class="fa-solid fa-users"></i></div>
-        <h3>Expand Your Network</h3>
-        <p style="color: var(--text-secondary); margin-top: 8px; font-size: 14px;">
-          Discover smart recommendations, connect with colleagues, manage invitations, and grow your 1st-degree contacts.
-        </p>
-      </div>
-
-      <div class="feature-box">
-        <div class="feature-icon-circle" style="background:#e6f4ea; color:#057642;"><i class="fa-solid fa-newspaper"></i></div>
-        <h3>Interactive News Feed</h3>
-        <p style="color: var(--text-secondary); margin-top: 8px; font-size: 14px;">
-          Share text updates, upload images and PDF attachments, like posts, and join conversations with real-time comments.
-        </p>
-      </div>
-
-      <div class="feature-box">
-        <div class="feature-icon-circle" style="background:#fef0db; color:#b25e00;"><i class="fa-solid fa-comments"></i></div>
-        <h3>Real-Time Direct Messenger</h3>
-        <p style="color: var(--text-secondary); margin-top: 8px; font-size: 14px;">
-          Chat seamlessly with your connections with live 3-second auto-refresh polling and photo attachment previews.
-        </p>
-      </div>
-
-      <div class="feature-box">
-        <div class="feature-icon-circle" style="background:#fde8e8; color:#d11124;"><i class="fa-solid fa-briefcase"></i></div>
-        <h3>Career & Job Board</h3>
-        <p style="color: var(--text-secondary); margin-top: 8px; font-size: 14px;">
-          Explore open positions from top companies, post new job openings, and apply with 1-click Easy Apply.
-        </p>
+      <div class="career-preview" aria-label="Illustrative preview of CareerConnect">
+        <div class="preview-top"><span class="preview-brand">Your professional world</span><span class="preview-label">A preview</span></div>
+        <div class="preview-profile"><span class="initial-avatar">AK</span><div><strong>Alex Kumar</strong><span>Product designer · Building what’s next</span></div><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></div>
+        <p class="preview-post">Great work starts with a conversation.<br>What are you building this week?</p>
+        <div class="preview-art" aria-hidden="true"><span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><span class="art-label">IDEAS MEET<br><strong>OPPORTUNITY.</strong></span><span class="art-spark">✳</span></div>
+        <div class="preview-reactions"><span><i class="fa-regular fa-heart" aria-hidden="true"></i> Share your perspective</span><span><i class="fa-regular fa-comment" aria-hidden="true"></i> Start a conversation</span></div>
+        <div class="opportunity-note"><span class="opportunity-icon"><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i></span><div><strong>Make your next move</strong><span>Discover roles. Track every application.</span></div><a href="jobs.html" aria-label="Explore jobs"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
       </div>
     </section>
+    <section class="value-strip" aria-label="What you can do"><span>Built around your ambition</span><strong><i class="fa-solid fa-users" aria-hidden="true"></i> Meaningful connections</strong><strong><i class="fa-regular fa-lightbulb" aria-hidden="true"></i> Fresh perspectives</strong><strong><i class="fa-solid fa-briefcase" aria-hidden="true"></i> New opportunities</strong></section>
+    <section class="landing-features">
+      <div class="section-heading"><div><span class="eyebrow">ROOM TO GROW</span><h2>Everything for your<br>next professional chapter.</h2></div><p>Less noise. More possibility.<br>Bring your experience, curiosity, and ambition.</p></div>
+      <div class="features-grid">
+        <a class="feature-box" href="network.html"><span class="feature-number">01 / CONNECT</span><i class="fa-solid fa-people-arrows feature-symbol" aria-hidden="true"></i><h3>Good people.<br>Great possibilities.</h3><p>Meet peers, reconnect with colleagues, and build a network that grows with you.</p><span class="feature-link">Build your network <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="feature-box" href="feed.html"><span class="feature-number">02 / SHARE</span><i class="fa-regular fa-comments feature-symbol" aria-hidden="true"></i><h3>Your perspective<br>belongs here.</h3><p>Share a milestone, exchange ideas, and be part of conversations that matter.</p><span class="feature-link">Join the conversation <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
+        <a class="feature-box" href="jobs.html"><span class="feature-number">03 / GROW</span><i class="fa-solid fa-arrow-trend-up feature-symbol" aria-hidden="true"></i><h3>A next step<br>worth taking.</h3><p>Explore opportunities and keep every application organized in one place.</p><span class="feature-link">Discover opportunities <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
+      </div>
+    </section>
+    <section class="landing-cta"><div><span class="eyebrow">MAKE YOURSELF AT HOME</span><h2>Your future is a conversation away.</h2></div><a href="register.html" class="btn btn-lg">Join CareerConnect <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></section>
   </main>
-
-  <footer style="background: white; border-top: 1px solid var(--border-color); padding: 30px 20px; text-align: center; color: var(--text-muted); font-size: 13px;">
-    <p>&copy; 2026 CareerConnect. Built with Java Servlets, JavaScript, HTML5, CSS3, and Oracle Database.</p>
-  </footer>
-
   <script src="js/app.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      App.init({ requireAuth: false });
-    });
-  </script>
+  <script>document.addEventListener('DOMContentLoaded', () => App.init({ requireAuth: false }));</script>
 </body>
 </html>

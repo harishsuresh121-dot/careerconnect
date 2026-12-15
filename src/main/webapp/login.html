@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sign In - CareerConnect</title>
+  <link rel="icon" type="image/png" href="images/logo.png" />
+  <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/auth.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -12,43 +14,175 @@
   <div id="navbar-root"></div>
 
   <div class="auth-wrapper">
+    <aside class="auth-story">
+      <span class="auth-eyebrow">YOUR NEXT CHAPTER</span>
+      <h1>Good connections.<br><em>Great possibilities.</em></h1>
+      <p>Come for the opportunities. Stay for the people who help you grow.</p>
+      <div class="auth-story-art" aria-hidden="true">
+        <span class="story-orbit one"></span>
+        <span class="story-orbit two"></span>
+        <span class="story-orbit three"></span>
+        <span class="story-caption">CONNECT.<br>SHARE.<br>GROW.</span>
+        <span class="story-spark">
+          <svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="currentColor" stroke-width="5.5" stroke-linecap="round">
+              <path d="M48 7v82" />
+              <path d="M7 48h82" />
+              <path d="M19 19l58 58" />
+              <path d="M77 19L19 77" />
+            </g>
+          </svg>
+        </span>
+      </div>
+      <div class="auth-story-note"><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i><span>A space to build what comes next.</span></div>
+    </aside>
     <div class="auth-card">
-      <div class="auth-header">
-        <h2 class="auth-title">Sign In</h2>
-        <p class="auth-subtitle">Stay updated on your professional world</p>
+      <div id="loginCredentialsWrap">
+        <div class="auth-header">
+          <h2 class="auth-title">Welcome back.</h2>
+          <p class="auth-subtitle">Your community is just a sign-in away.</p>
+        </div>
+
+        <div id="authAlertBanner" class="auth-alert-banner hidden" role="alert"></div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">Email Address</label>
+            <input type="email" id="loginEmail" class="form-control" placeholder="name@company.com" required />
+          </div>
+
+          <div class="form-group">
+            <div class="form-label-row">
+              <label class="form-label" for="loginPassword" style="margin-bottom: 0;">Password</label>
+              <button type="button" id="forgotPasswordLink" class="forgot-pass-link">Forgot password?</button>
+            </div>
+            <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 24px;">
+            Sign In
+          </button>
+        </form>
+
+        <a href="/api/auth/google" id="googleSignInBtn" class="google-auth-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.09.73-2.48 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.13H1.04v3.14C3.05 21.14 7.21 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.03 14.02c-.25-.73-.39-1.51-.39-2.32s.14-1.59.39-2.32V6.24H1.04A11.98 11.98 0 0 0 0 11.7c0 1.94.46 3.77 1.04 5.46l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.05 2.86 1.04 7.04l3.99 3.14c.98-2.94 3.73-5.43 6.97-5.43Z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </a>
+
       </div>
 
-      <form id="loginForm">
-        <div class="form-group">
-          <label class="form-label" for="loginEmail">Email Address</label>
-          <input type="email" id="loginEmail" class="form-control" placeholder="name@company.com" required />
+      <div id="otpVerifySection" class="otp-verify-section hidden">
+        <div class="otp-header-badge">
+          <i class="fa-solid fa-envelope-circle-check"></i>
         </div>
+        <h2 class="otp-title">Email Verification</h2>
+        <p class="otp-subtitle" id="otpSentSubtitle">
+          Enter the 6-digit code sent to your email.
+        </p>
 
-        <div class="form-group">
-          <label class="form-label" for="loginPassword">Password</label>
-          <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required />
+        <form id="otpVerifyForm">
+          <div class="form-group">
+            <label class="form-label" for="otpCodeInput">6-Digit Code</label>
+            <input
+              type="text"
+              id="otpCodeInput"
+              class="form-control otp-code-input"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              placeholder="000000"
+              required
+            />
+          </div>
+
+          <button type="submit" id="verifyOtpBtn" class="btn btn-primary btn-block btn-lg" style="margin-top: 12px;">
+            Verify &amp; Sign In
+          </button>
+        </form>
+
+        <div class="otp-secondary-actions">
+          <button type="button" id="resendOtpBtn" class="otp-link-btn">Resend 6-digit code</button>
+          <button type="button" id="backToLoginBtn" class="otp-link-btn muted">Use another account</button>
         </div>
+      </div>
 
-        <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top: 24px;">
-          Sign In
-        </button>
-      </form>
+      <div id="forgotPasswordSection" class="otp-verify-section hidden">
+        <div class="otp-header-badge">
+          <i class="fa-solid fa-key"></i>
+        </div>
+        <h2 class="otp-title">Forgot Password</h2>
+        <p class="otp-subtitle">
+          Enter your email address and we will send a password reset link to your inbox.
+        </p>
 
-      <div class="quick-demo-login">
-        <div class="quick-demo-title"><i class="fa-solid fa-bolt"></i> 1-Click Demo Accounts</div>
-        <div class="demo-users-chips">
-          <button type="button" class="demo-chip" data-email="harish@careerconnect.com" data-pass="Harish@123">
-            Harish (Admin/Dev)
+        <form id="forgotPasswordForm">
+          <div class="form-group">
+            <label class="form-label" for="forgotEmailInput">Email Address</label>
+            <input
+              type="email"
+              id="forgotEmailInput"
+              class="form-control"
+              placeholder="name@company.com"
+              required
+            />
+          </div>
+
+          <button type="submit" id="sendResetLinkBtn" class="btn btn-primary btn-block btn-lg" style="margin-top: 12px;">
+            Send Reset Link
           </button>
-          <button type="button" class="demo-chip" data-email="sophia.chen@techcorp.com" data-pass="Sophia@123">
-            Sophia (AI Lead)
+        </form>
+
+        <div class="otp-secondary-actions" style="justify-content: center;">
+          <button type="button" id="backFromForgotBtn" class="otp-link-btn muted">Back to Sign In</button>
+        </div>
+      </div>
+
+      <div id="resetPasswordSection" class="otp-verify-section hidden">
+        <div class="otp-header-badge">
+          <i class="fa-solid fa-lock-open"></i>
+        </div>
+        <h2 class="otp-title">Create New Password</h2>
+        <p class="otp-subtitle">
+          Enter your new password below to regain access to your CareerConnect account.
+        </p>
+
+        <form id="resetPasswordForm">
+          <div class="form-group">
+            <label class="form-label" for="resetNewPasswordInput">New Password (6+ characters)</label>
+            <input
+              type="password"
+              id="resetNewPasswordInput"
+              class="form-control"
+              placeholder="Enter new password"
+              minlength="6"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="resetConfirmPasswordInput">Confirm New Password</label>
+            <input
+              type="password"
+              id="resetConfirmPasswordInput"
+              class="form-control"
+              placeholder="Re-enter new password"
+              minlength="6"
+              required
+            />
+          </div>
+
+          <button type="submit" id="saveResetPasswordBtn" class="btn btn-primary btn-block btn-lg" style="margin-top: 12px;">
+            Update Password
           </button>
-          <button type="button" class="demo-chip" data-email="priya.s@talentbridge.com" data-pass="Priya@123">
-            Priya (Recruiter)
-          </button>
-          <button type="button" class="demo-chip" data-email="marcus.v@innovatesoft.com" data-pass="Marcus@123">
-            Marcus (UI/UX)
-          </button>
+        </form>
+
+        <div class="otp-secondary-actions" style="justify-content: center;">
+          <button type="button" id="backFromResetBtn" class="otp-link-btn muted">Back to Sign In</button>
         </div>
       </div>
 

@@ -1,92 +1,143 @@
-# CareerConnect - Professional Networking Web Application
+<p align="center">
+  <img src="src/main/webapp/images/logo.png" alt="CareerConnect logo" width="120" />
+</p>
 
-[![Java](https://img.shields.io/badge/Java-21%2B-orange.svg)](https://www.oracle.com/java/)
-[![Database](https://img.shields.io/badge/Database-Oracle%20XE%20%2F%2019c%20%2F%2021c-red.svg)](https://www.oracle.com/database/)
-[![Frontend](https://img.shields.io/badge/Frontend-HTML5%20%7C%20CSS3%20%7C%20JavaScript-blue.svg)](https://developer.mozilla.org/)
+# CareerConnect
 
-CareerConnect is a full-featured, enterprise-grade professional networking platform built with a high-performance **Java HTTP/Servlet Backend**, **Oracle Database Enterprise Architecture**, and a **Modern, Responsive Web UI**.
+<p align="center">
+  Live app: <a href="https://careerconnect-networking.vercel.app/">careerconnect-networking.vercel.app</a> · Source: <a href="https://github.com/harishsuresh121-dot/careerconnect">github.com/harishsuresh121-dot/careerconnect</a>
+</p>
 
----
-
-## 🚀 Key Features
-
-* **Feed & Real-Time Engagement**: Publish posts, upload media & attachments, interactive likes, and comment threads.
-* **Smart Post Sharing & Reposting**: Repost with custom commentary, quote previews, direct chat sharing, and 1-click external sharing (WhatsApp, Twitter/X, LinkedIn, Email).
-* **Comment System with User IDs & `@Mentions`**: Interactive commenter identity tags with profile linking and live `@mention` autocomplete.
-* **Live GPS Location Access & Geocoding**: Browser-based geolocation with reverse geocoding to city/state/country (Coimbatore, Tamil Nadu, India) and profile sync.
-* **Job Board in Indian Rupee (₹ INR)**: Regional job listings with salary brackets in INR, application tracking, and recruiter posting tools.
-* **Network & Connections**: Send, accept, withdraw connection requests, search members, and explore 2nd/3rd-degree mutual connections.
-* **Direct Messaging (Chat)**: Real-time 1-on-1 private messaging with unread badges.
-* **Profile Management**: Upload custom avatar photos, edit headlines, experience, education, portfolio links, and skill endorsements.
+> CareerConnect is a full-stack professional networking platform deployed on **Vercel Serverless** and backed by **PostgreSQL 17 on Supabase**. It brings together a real-time feed with media attachments, `@mention` member tagging, INR job listings with Easy Apply tracking, connection management, and direct messaging in a lightweight Node.js + Express architecture.
 
 ---
 
-## 🛠️ Technology Stack
+## What it does
 
-* **Backend**: Java (JDK 17/21/26), Servlets & Standalone Sun HTTP Server (`EmbeddedServer`)
-* **Database**: Oracle Database (XE, 19c, 21c, 23ai) / Oracle JDBC Driver (`ojdbc8.jar`)
-* **Frontend**: Vanilla JavaScript (ES6+), HTML5 Semantic Structure, Modular CSS3
-* **Icons & Fonts**: Font Awesome 6 Pro, Inter Typography
+- **Feed & Media Attachments**: Publish posts, upload photos or PDF attachments (stored in PostgreSQL `public.cc_media`), like posts, and comment.
+- **Post Sharing & Reposting**: Repost with commentary, preview quotes, send posts via direct message, or copy/share external links.
+- **Commenter IDs & `@Mentions`**: Every comment displays the member's `ID #` badge and clickable profile link, with live `@mention` autocomplete.
+- **Verified Auth & OTP Flows**: Email/password and Google OAuth sign-in with 6-digit Brevo transactional email OTP verification, password reset links, and stateless HMAC-SHA256 `HttpOnly` session cookies.
+- **Location Access**: Browser GPS geolocation and reverse geocoding synced with your profile on authenticated pages.
+- **Job Board (₹ INR)**: Regional job search and Easy Apply tracking with Indian Rupee salary ranges.
+- **Network & Direct Messaging**: Connection requests, recommendations, member search, and live 1-on-1 chat with image attachments.
 
 ---
 
-## 📁 Project Structure
+## Quick start
+
+Prerequisites: Node.js `>=18.0.0` (Node 22 recommended) and npm.
+
+```bash
+git clone <your-repo-url>
+cd Professional_Networking_application
+npm install
+cp .env.example .env
+npm run build
+npm test
+npm start
+```
+
+Open `http://localhost:8080/login.html` locally, or visit the live deployment at `https://careerconnect-networking.vercel.app/`.
+
+---
+
+## Scripts
+
+| Script | Command | Purpose |
+| --- | --- | --- |
+| `build` | `node scripts/build-public.js` | Copies `src/main/webapp/` into `public/` for Vercel Edge CDN |
+| `start` | `node server.js` | Starts the local Express server on port `8080` |
+| `dev` | `node server.js` | Runs the local development server |
+| `test` | `node tests/verify.js && node tests/auth-flows.js` | Runs build, syntax, API, and auth-flow verification suites |
+
+---
+
+## Environment variables
+
+Copy `.env.example` to `.env` for local development or configure them in your Vercel Project Settings:
+
+| Variable | Description |
+| --- | --- |
+| `SUPABASE_GATEWAY_URL` | Supabase Edge Function gateway URL (`careerconnect-db`) |
+| `SUPABASE_ANON_KEY` | Supabase project anonymous JWT |
+| `CAREERCONNECT_BRIDGE_KEY` | Shared bridge key authenticating requests to the DB gateway |
+| `SESSION_SECRET` | Secret key (32+ chars) used to sign `HttpOnly` session cookies |
+| `BREVO_API_KEY` | Brevo v3 transactional email API key for 6-digit login OTPs |
+| `BREVO_SENDER_EMAIL` | Verified sender email address for Brevo OTP messages |
+| `GOOGLE_CLIENT_ID` | Google OAuth web client ID |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth web client secret |
+
+---
+
+## Deployment
+
+Configured for **Vercel Serverless** via `vercel.json`:
+
+- **Build command**: `npm run build`
+- **Output directory**: `public`
+- **Serverless function**: `api/index.js` (`maxDuration: 30`, `memory: 1024`)
+- **Rewrites**: Routes `/api/*`, `/DeletePostServlet`, `/images/db_*`, `/files/db_*`, and `/chat_images/db_*` to `/api/index.js`.
+
+---
+
+## Architecture
 
 ```text
-d:/Professional_Networking_application/
-├── db/                                # Database SQL Scripts
-│   ├── oracle_schema.sql             # Oracle DDL (Tables, Sequences, Indexes)
-│   └── oracle_seed_data.sql          # Seed profiles, jobs, connections
-├── lib/                               # Java Dependencies (Oracle JDBC, Servlets)
-├── src/
-│   ├── main/
-│   │   ├── java/com/careerconnect/   # Backend Java Source Code
-│   │   │   ├── config/               # DB Connection & Configuration
-│   │   │   ├── dao/                  # Data Access Objects (User, Post, Job, etc.)
-│   │   │   ├── model/                # Data Models (User, Post, Comment, etc.)
-│   │   │   ├── server/               # EmbeddedServer.java
-│   │   │   └── util/                 # JSON, Security & Password Hashing
-│   │   └── webapp/                   # Frontend Web Application
-│   │       ├── css/                  # Application Stylesheets
-│   │       ├── js/                   # Frontend Modules (app.js, feed.js, etc.)
-│   │       ├── images/               # Avatars, banners, and icons
-│   │       └── *.html                # Web pages (feed, profile, jobs, etc.)
-├── build.bat                          # 1-Click Java Compiler Script
-├── run.bat                            # 1-Click Server Launch Script
-└── README.md                          # Project Documentation
+Browser (public/ HTML, CSS, JS)
+   │
+   ├── Static assets ──▶ Vercel Edge CDN (public/)
+   │
+   └── /api/* & media ─▶ Vercel Serverless (api/index.js → backend/app.js)
+                             ├── Stateless HMAC-SHA256 sessions (backend/session.js)
+                             ├── Brevo OTP & reset emails (backend/brevoMail.js)
+                             └── Supabase Edge Gateway (backend/supabaseDb.js)
+                                     └── PostgreSQL 17 (public.cc_*)
 ```
 
 ---
 
-## ⚡ Quick Start & How to Run
+## Project structure
 
-### 1. Database Setup (Oracle Database)
-Ensure your Oracle Database is running (e.g. `localhost:1521:xe` or `orcl`), and execute the schema and seed scripts:
-```sql
-@db/oracle_schema.sql;
-@db/oracle_seed_data.sql;
+```text
+Professional_Networking_application/
+├── .github/workflows/ci.yml   # GitHub Actions CI (build + test)
+├── api/
+│   └── index.js               # Vercel Serverless entry (Express catch-all)
+├── backend/
+│   ├── services/              # User/Profile & Post row hydration helpers
+│   ├── app.js                 # Express API router (/api/*, media routes)
+│   ├── brevoMail.js           # Brevo transactional email client
+│   ├── helpers.js             # Multipart parser & formatters
+│   ├── session.js             # Stateless HMAC-SHA256 HttpOnly cookie sessions
+│   └── supabaseDb.js          # Supabase Edge Function PostgreSQL client + scrypt
+├── scripts/
+│   └── build-public.js        # Copies src/main/webapp -> public/
+├── src/main/webapp/           # Frontend HTML, CSS, JS, and static images
+├── tests/
+│   ├── auth-flows.js          # Google OAuth, OTP & password reset flow tests
+│   └── verify.js              # Build, syntax, UI & Express API test suite
+├── .env.example               # Environment variable template
+├── .gitignore
+├── .vercelignore
+├── LICENSE                    # MIT License
+├── package.json
+├── server.js                  # Local Node.js runner (http://localhost:8080)
+└── vercel.json                # Vercel buildCommand, outputDirectory, and rewrites
 ```
 
-### 2. Run the Application
-Open **Command Prompt (CMD)** in the project directory:
+---
 
-```cmd
-d:
-cd d:\Professional_Networking_application
-run.bat
-```
+## Testing and status
 
-Or run directly with Java:
-```cmd
-java -cp "bin;lib\*;src\main\resources" com.careerconnect.server.EmbeddedServer 8080
-```
+| Check | Command | Scope |
+| --- | --- | --- |
+| Build | `npm run build` | Prepares static frontend assets in `public/` |
+| Core & API suite | `node tests/verify.js` | Syntax check (17 JS files), health, OTP, feed, `@mention`, share, INR jobs, messaging |
+| Auth flow suite | `node tests/auth-flows.js` | Google OAuth → OTP, unverified email rejection, password reset expiry/reuse, location gating |
 
-### 3. Open in Browser
-Navigate to:
-* **Home Feed**: `http://localhost:8080/feed.html`
-* **Dashboard**: `http://localhost:8080/dashboard.html`
-* **Login**: `http://localhost:8080/login.html`
+---
 
-### 🔑 Demo Credentials:
-* **Email**: `harish@careerconnect.com`
-* **Password**: `Harish@123`
+## Licence
+
+Released under the [MIT License](LICENSE).

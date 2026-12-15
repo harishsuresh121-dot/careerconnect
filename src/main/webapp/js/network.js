@@ -19,9 +19,9 @@ const Network = {
       if (data.success && data.invitations && data.invitations.length > 0) {
         document.getElementById('invitationsSection').style.display = 'block';
         container.innerHTML = data.invitations.map(inv => {
-          const avatar = inv.otherUserAvatar && inv.otherUserAvatar.trim() !== ''
+          const avatar = inv.otherUserAvatar && inv.otherUserAvatar.trim() !== '' && !/^(?:images\/)?avatar\d+\.png$/i.test(inv.otherUserAvatar.trim())
             ? (inv.otherUserAvatar.startsWith('http') ? inv.otherUserAvatar : 'images/' + inv.otherUserAvatar)
-            : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+            : 'images/default-avatar.png';
 
           return `
             <div class="invitation-item" id="inv-${inv.connectionId}">
@@ -101,16 +101,16 @@ const Network = {
 
       if (data.success && data.connections && data.connections.length > 0) {
         container.innerHTML = data.connections.map(c => {
-          const avatar = c.otherUserAvatar && c.otherUserAvatar.trim() !== ''
+          const avatar = c.otherUserAvatar && c.otherUserAvatar.trim() !== '' && !/^(?:images\/)?avatar\d+\.png$/i.test(c.otherUserAvatar.trim())
             ? (c.otherUserAvatar.startsWith('http') ? c.otherUserAvatar : 'images/' + c.otherUserAvatar)
-            : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+            : 'images/default-avatar.png';
 
           return `
             <div class="network-user-card">
               <div class="network-card-banner"></div>
               <div class="network-avatar-wrap">
                 <a href="user_profile.html?userId=${c.otherUserId}">
-                  <img src="${avatar}" class="network-avatar-img" alt="${c.otherUserName}" onerror="this.src='https://via.placeholder.com/64?text=User'" />
+                  <img src="${avatar}" class="network-avatar-img" alt="${c.otherUserName}" onerror="this.src='images/default-avatar.png'" />
                 </a>
               </div>
               <div class="network-card-body">
@@ -143,16 +143,16 @@ const Network = {
 
       if (data.success && data.recommendations && data.recommendations.length > 0) {
         container.innerHTML = data.recommendations.map(u => {
-          const avatar = u.avatar && u.avatar.trim() !== ''
+          const avatar = u.avatar && u.avatar.trim() !== '' && !/^(?:images\/)?avatar\d+\.png$/i.test(u.avatar.trim())
             ? (u.avatar.startsWith('http') ? u.avatar : 'images/' + u.avatar)
-            : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+            : 'images/default-avatar.png';
 
           return `
             <div class="network-user-card" id="rec-${u.userId}">
               <div class="network-card-banner"></div>
               <div class="network-avatar-wrap">
                 <a href="user_profile.html?userId=${u.userId}">
-                  <img src="${avatar}" class="network-avatar-img" alt="${u.name}" onerror="this.src='https://via.placeholder.com/64?text=User'" />
+                  <img src="${avatar}" class="network-avatar-img" alt="${u.name}" onerror="this.src='images/default-avatar.png'" />
                 </a>
               </div>
               <div class="network-card-body">

@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jobs & Career Opportunities | CareerConnect</title>
+  <link rel="icon" type="image/png" href="images/logo.png" />
+  <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/jobs.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -13,7 +15,7 @@
 
   <main class="main-wrapper">
     <!-- SEARCH & POST JOB BANNER -->
-    <div class="card card-padded" style="margin-bottom: 24px; background: linear-gradient(135deg, white 0%, #f0f7ff 100%);">
+    <div class="card card-padded jobs-hero-banner" style="margin-bottom: 24px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:18px;">
         <div>
           <h2 style="font-size: 22px; font-weight: 800; color: var(--primary);">Find your next dream opportunity</h2>
@@ -38,11 +40,58 @@
 
     <!-- JOBS LAYOUT -->
     <div class="jobs-layout">
-      <!-- JOBS LIST -->
-      <section id="jobsList"></section>
+      <!-- JOBS & APPLICATION TRACKER -->
+      <section class="jobs-main-column">
+        <div class="jobs-tabs card">
+          <button type="button" class="jobs-tab-btn active" id="tabBrowseJobs">
+            <i class="fa-solid fa-briefcase"></i> Browse Jobs
+          </button>
+          <button type="button" class="jobs-tab-btn" id="tabTrackerJobs">
+            <i class="fa-solid fa-list-check"></i> Application Tracker
+            <span class="jobs-tab-badge" id="trackerCountBadge">0</span>
+          </button>
+        </div>
+
+        <div class="tracker-filters-bar hidden" id="trackerFiltersBar">
+          <button type="button" class="tracker-filter-chip active" data-status="ALL">All</button>
+          <button type="button" class="tracker-filter-chip" data-status="Under Review">Under Review</button>
+          <button type="button" class="tracker-filter-chip" data-status="Interview Scheduled">Interview</button>
+          <button type="button" class="tracker-filter-chip" data-status="Offer Received">Offer</button>
+        </div>
+
+        <div id="jobsList"></div>
+        <div id="applicationsList" class="hidden"></div>
+      </section>
 
       <!-- SIDEBAR -->
-      <aside>
+      <aside style="display: flex; flex-direction: column; gap: 16px;">
+        <div class="card card-padded tracker-sidebar-card">
+          <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 10px;">
+            <i class="fa-solid fa-chart-simple" style="color: var(--primary); margin-right: 6px;"></i>Application Tracker
+          </h4>
+          <div class="tracker-summary-grid">
+            <div class="tracker-stat-box">
+              <span class="tracker-stat-num" id="trackerTotal">0</span>
+              <span class="tracker-stat-label">Total Applied</span>
+            </div>
+            <div class="tracker-stat-box">
+              <span class="tracker-stat-num" id="trackerReview">0</span>
+              <span class="tracker-stat-label">Under Review</span>
+            </div>
+            <div class="tracker-stat-box">
+              <span class="tracker-stat-num" id="trackerInterview">0</span>
+              <span class="tracker-stat-label">Interviews</span>
+            </div>
+            <div class="tracker-stat-box">
+              <span class="tracker-stat-num" id="trackerOffer">0</span>
+              <span class="tracker-stat-label">Offers</span>
+            </div>
+          </div>
+          <button type="button" id="openTrackerSidebarBtn" class="btn btn-primary btn-sm btn-block" style="margin-top: 12px;">
+            View My Applications
+          </button>
+        </div>
+
         <div class="card card-padded">
           <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 12px;">Job Seeker Guidance</h4>
           <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px;">

@@ -1,0 +1,20 @@
+{
+  "name": "careerconnect-professional-networking",
+  "version": "3.0.0",
+  "description": "CareerConnect Professional Networking Application powered by Node.js, Supabase PostgreSQL 17, and Vercel",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build-public.js",
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node tests/verify.js && node tests/auth-flows.js"
+  },
+  "dependencies": {
+    "@vercel/functions": "^2.1.0",
+    "busboy": "^1.6.0",
+    "express": "^4.21.2"
+  }
+}

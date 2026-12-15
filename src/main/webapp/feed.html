@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Feed | CareerConnect</title>
+  <link rel="icon" type="image/png" href="images/logo.png" />
+  <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/feed.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -11,95 +13,149 @@
 <body>
   <div id="navbar-root"></div>
 
-  <main class="main-wrapper">
-    <div class="three-col-layout">
-      <!-- 1. LEFT SIDEBAR -->
-      <aside>
-        <div class="card sidebar-profile-card">
-          <div class="sidebar-profile-banner"></div>
-          <div class="sidebar-avatar-wrap">
-            <a href="profile.html">
-              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" 
-                   id="sidebarAvatar" class="sidebar-avatar-img" alt="Avatar" onerror="this.src='https://via.placeholder.com/72?text=User'" />
-            </a>
-          </div>
-          <h3 class="sidebar-user-name" id="sidebarName">Loading...</h3>
-          <p class="sidebar-user-headline" id="sidebarHeadline">Professional</p>
-
-          <div class="sidebar-stats">
-            <div class="sidebar-stat-row">
-              <span>Connections</span>
-              <strong id="sidebarConnCount">0</strong>
-            </div>
-            <div class="sidebar-stat-row">
-              <span>My Posts</span>
-              <strong id="sidebarPostCount">0</strong>
-            </div>
-          </div>
-
-          <div style="padding: 12px 16px; text-align: left;">
-            <a href="profile.html" style="font-size: 13px; font-weight: 700; color: var(--primary); text-decoration: none;">
-              <i class="fa-solid fa-user-pen"></i> Edit Profile & Skills
-            </a>
+  <main class="main-wrapper feed-page">
+    <!-- PROFILE HERO -->
+    <section class="feed-hero" aria-label="Your profile overview">
+      <div class="sidebar-profile-banner"></div>
+      <div class="feed-hero-content">
+        <div class="feed-hero-person">
+          <a href="profile.html" class="hero-avatar-link" aria-label="Open your profile">
+            <img src="images/default-avatar.png"
+                 id="sidebarAvatar" class="hero-avatar" alt="Your avatar" onerror="this.src='images/default-avatar.png'" />
+          </a>
+          <div class="hero-copy">
+            <span class="hero-kicker">Your community</span>
+            <h1 id="sidebarName">Loading...</h1>
+            <p id="sidebarHeadline">Professional at CareerConnect</p>
           </div>
         </div>
 
-        <!-- Quick Links Card -->
-        <div class="card card-padded">
-          <h4 style="font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--text-main);">Quick Shortcuts</h4>
-          <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
-            <li><a href="network.html" style="color: var(--text-secondary); text-decoration: none;"><i class="fa-solid fa-user-plus" style="color:var(--primary); margin-right:8px;"></i> My Network</a></li>
-            <li><a href="jobs.html" style="color: var(--text-secondary); text-decoration: none;"><i class="fa-solid fa-briefcase" style="color:var(--secondary); margin-right:8px;"></i> Job Openings</a></li>
-            <li><a href="messages.html" style="color: var(--text-secondary); text-decoration: none;"><i class="fa-solid fa-comment-dots" style="color:var(--accent); margin-right:8px;"></i> Direct Messages</a></li>
-          </ul>
+        <div class="feed-hero-actions">
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <span class="hero-stat-icon" aria-hidden="true"><i class="fa-solid fa-user-group"></i></span>
+              <div class="hero-stat-copy">
+                <strong id="sidebarConnCount">0</strong>
+                <span>Connections</span>
+              </div>
+            </div>
+            <div class="hero-stat">
+              <span class="hero-stat-icon warm" aria-hidden="true"><i class="fa-regular fa-pen-to-square"></i></span>
+              <div class="hero-stat-copy">
+                <strong id="sidebarPostCount">0</strong>
+                <span>Posts</span>
+              </div>
+            </div>
+          </div>
+          <div class="hero-buttons">
+            <a href="profile.html" class="btn btn-outline btn-sm"><i class="fa-solid fa-user-pen"></i> Edit profile</a>
+            <a href="network.html" class="btn btn-primary btn-sm"><i class="fa-solid fa-user-plus"></i> Grow network</a>
+          </div>
         </div>
-      </aside>
+      </div>
+    </section>
 
-      <!-- 2. MAIN FEED STREAM -->
-      <section>
-        <!-- Create Post Card -->
+    <div class="feed-layout">
+      <!-- MAIN FEED STREAM -->
+      <section class="feed-main">
+        <!-- Create Post Composer -->
         <div class="card create-post-card">
           <div class="create-post-top">
-            <button class="create-post-btn-trigger" id="openPostModalBtn">
-              <i class="fa-solid fa-pen-to-square" style="color:var(--primary); margin-right:8px;"></i> Start a post, share knowledge or media...
-            </button>
+            <span class="composer-orb" aria-hidden="true"><i class="fa-solid fa-feather-pointed"></i></span>
+            <div class="composer-copy">
+              <span class="composer-kicker">Start a conversation</span>
+              <button type="button" class="create-post-btn-trigger" id="openPostModalBtn">
+                Share an idea, update, or resource...
+              </button>
+            </div>
           </div>
           <div class="create-post-actions">
-            <button class="post-action-btn media" onclick="document.getElementById('openPostModalBtn').click();">
-              <i class="fa-regular fa-image"></i> Media / Photo
+            <button type="button" class="post-action-btn media" onclick="document.getElementById('openPostModalBtn').click();">
+              <span class="action-icon"><i class="fa-regular fa-image"></i></span>
+              <span class="action-label">Photo</span>
             </button>
-            <button class="post-action-btn document" onclick="document.getElementById('openPostModalBtn').click();">
-              <i class="fa-regular fa-file-lines"></i> PDF Document
+            <button type="button" class="post-action-btn document" onclick="document.getElementById('openPostModalBtn').click();">
+              <span class="action-icon"><i class="fa-regular fa-file-lines"></i></span>
+              <span class="action-label">PDF</span>
             </button>
-            <button class="post-action-btn article" onclick="document.getElementById('openPostModalBtn').click();">
-              <i class="fa-regular fa-newspaper"></i> Write Article
+            <button type="button" class="post-action-btn article" onclick="document.getElementById('openPostModalBtn').click();">
+              <span class="action-icon"><i class="fa-regular fa-newspaper"></i></span>
+              <span class="action-label">Article</span>
             </button>
           </div>
+        </div>
+
+        <div class="feed-stream-head">
+          <div class="feed-stream-title">
+            <span class="stream-eyebrow"><span class="stream-live-dot" aria-hidden="true"></span> Live community</span>
+            <h2>Latest conversations</h2>
+          </div>
+          <span class="stream-meta"><i class="fa-solid fa-arrow-down-short-wide" aria-hidden="true"></i> Newest first</span>
         </div>
 
         <!-- Posts Timeline Stream -->
         <div id="feedStream"></div>
       </section>
 
-      <!-- 3. RIGHT SIDEBAR -->
-      <aside>
-        <div class="card card-padded">
-          <h4 style="font-size: 15px; font-weight: 700; color: var(--text-main); margin-bottom: 14px; display:flex; justify-content:space-between; align-items:center;">
-            <span>CareerConnect News</span>
-            <i class="fa-solid fa-circle-info" style="font-size:12px; color:var(--text-muted);"></i>
-          </h4>
-          <ul style="list-style: none; display: flex; flex-direction: column; gap: 14px;">
-            <li>
-              <a href="#" style="font-size: 13.5px; font-weight: 700; color: var(--text-main); text-decoration: none;">Oracle Database 23ai Innovations</a>
-              <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">4h ago &bull; 8,240 readers</div>
+      <!-- SIDE RAIL -->
+      <aside class="feed-rail" aria-label="Shortcuts and community highlights">
+        <div class="card shortcuts-card">
+          <div class="rail-card-head">
+            <div class="rail-heading">
+              <span class="rail-eyebrow">Explore</span>
+              <h3>Quick shortcuts</h3>
+            </div>
+            <span class="rail-icon" aria-hidden="true"><i class="fa-solid fa-compass"></i></span>
+          </div>
+          <div class="shortcut-grid">
+            <a href="network.html" class="shortcut-tile">
+              <span class="shortcut-icon network"><i class="fa-solid fa-user-group"></i></span>
+              <span class="shortcut-copy"><strong>My Network</strong><em>Find and connect with people</em></span>
+              <i class="fa-solid fa-arrow-right shortcut-arrow" aria-hidden="true"></i>
+            </a>
+            <a href="jobs.html" class="shortcut-tile">
+              <span class="shortcut-icon jobs"><i class="fa-solid fa-briefcase"></i></span>
+              <span class="shortcut-copy"><strong>Job Openings</strong><em>Explore roles hiring now</em></span>
+              <i class="fa-solid fa-arrow-right shortcut-arrow" aria-hidden="true"></i>
+            </a>
+            <a href="messages.html" class="shortcut-tile">
+              <span class="shortcut-icon messages"><i class="fa-solid fa-comment-dots"></i></span>
+              <span class="shortcut-copy"><strong>Direct Messages</strong><em>Continue your conversations</em></span>
+              <i class="fa-solid fa-arrow-right shortcut-arrow" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="card pulse-card">
+          <div class="rail-card-head">
+            <div class="rail-heading">
+              <span class="rail-eyebrow">Trending</span>
+              <h3>Community pulse</h3>
+            </div>
+            <span class="rail-icon warm" aria-hidden="true"><i class="fa-solid fa-arrow-trend-up"></i></span>
+          </div>
+          <p class="rail-subtitle">Fresh reads from across CareerConnect</p>
+          <ul class="pulse-list">
+            <li class="pulse-featured">
+              <span class="pulse-rank">01</span>
+              <div class="pulse-copy">
+                <a href="#">PostgreSQL 17 &amp; Serverless Scaling</a>
+                <span class="pulse-meta">4h ago <span class="pulse-dot">&bull;</span> 8,240 readers</span>
+              </div>
             </li>
             <li>
-              <a href="#" style="font-size: 13.5px; font-weight: 700; color: var(--text-main); text-decoration: none;">High-Throughput Java 21+ Microservices</a>
-              <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">1d ago &bull; 14,812 readers</div>
+              <span class="pulse-rank">02</span>
+              <div class="pulse-copy">
+                <a href="#">High-Throughput Java 21+ Microservices</a>
+                <span class="pulse-meta">1d ago <span class="pulse-dot">&bull;</span> 14,812 readers</span>
+              </div>
             </li>
             <li>
-              <a href="#" style="font-size: 13.5px; font-weight: 700; color: var(--text-main); text-decoration: none;">Tech Hiring Trends in 2026</a>
-              <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">2d ago &bull; 21,390 readers</div>
+              <span class="pulse-rank">03</span>
+              <div class="pulse-copy">
+                <a href="#">Tech Hiring Trends in 2026</a>
+                <span class="pulse-meta">2d ago <span class="pulse-dot">&bull;</span> 21,390 readers</span>
+              </div>
             </li>
           </ul>
         </div>
@@ -111,21 +167,28 @@
   <div class="modal-backdrop" id="createPostModal">
     <div class="modal-card">
       <header class="modal-header">
-        <h3 style="font-size: 18px; font-weight: 700;">Create a Post</h3>
-        <button id="closePostModalBtn" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);">&times;</button>
+        <div class="modal-title-group">
+          <span class="modal-icon" aria-hidden="true"><i class="fa-solid fa-feather-pointed"></i></span>
+          <div>
+            <span class="modal-eyebrow">Share with your network</span>
+            <h3>Create a post</h3>
+          </div>
+        </div>
+        <button type="button" id="closePostModalBtn" class="modal-close-btn" aria-label="Close">&times;</button>
       </header>
       <form id="createPostForm">
         <div class="modal-body">
           <div class="form-group">
-            <textarea id="postContentInput" class="form-control" placeholder="What do you want to talk about?" style="min-height: 140px;" required></textarea>
+            <label class="form-label" for="postContentInput">What would you like to share?</label>
+            <textarea id="postContentInput" class="form-control post-textarea" placeholder="Share an idea, a milestone, or something you're learning..." required></textarea>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="postFileInput"><i class="fa-solid fa-paperclip"></i> Attach Photo or PDF Document</label>
-            <input type="file" id="postFileInput" class="form-control" accept="image/*,.pdf" />
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="postFileInput"><i class="fa-solid fa-paperclip"></i> Add a photo or PDF (optional)</label>
+            <input type="file" id="postFileInput" class="form-control file-input" accept="image/*,.pdf" />
           </div>
         </div>
         <footer class="modal-footer">
-          <button type="submit" class="btn btn-primary">Post</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Publish post</button>
         </footer>
       </form>
     </div>
@@ -133,23 +196,29 @@
 
   <!-- SHARE POST MODAL -->
   <div class="modal-backdrop" id="sharePostModal">
-    <div class="modal-card" style="max-width: 520px;">
+    <div class="modal-card" style="max-width: 540px;">
       <header class="modal-header">
-        <h3 style="font-size: 18px; font-weight: 700;"><i class="fa-solid fa-share-nodes" style="color:var(--primary);margin-right:8px;"></i> Share Post</h3>
-        <button id="closeShareModalBtn" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);">&times;</button>
+        <div class="modal-title-group">
+          <span class="modal-icon warm" aria-hidden="true"><i class="fa-solid fa-share-nodes"></i></span>
+          <div>
+            <span class="modal-eyebrow">Start a new thread</span>
+            <h3>Share post</h3>
+          </div>
+        </div>
+        <button type="button" id="closeShareModalBtn" class="modal-close-btn" aria-label="Close">&times;</button>
       </header>
       <form id="sharePostForm">
         <input type="hidden" id="sharePostId" />
         <div class="modal-body">
           <div class="form-group">
-            <label class="form-label" for="shareCommentaryInput">Your Thoughts (Optional)</label>
-            <textarea id="shareCommentaryInput" class="form-control" placeholder="Add your thoughts about this post..." style="min-height: 80px;"></textarea>
+            <label class="form-label" for="shareCommentaryInput">Your thoughts (optional)</label>
+            <textarea id="shareCommentaryInput" class="form-control" placeholder="Add your thoughts about this post..." style="min-height: 86px;"></textarea>
           </div>
 
           <!-- Original Post Preview Quote Card -->
           <div class="share-quote-box">
             <div class="share-quote-header">
-              <img src="" id="shareOriginalAvatar" class="share-quote-avatar" alt="Author" onerror="this.src='https://via.placeholder.com/36?text=User'" />
+              <img src="" id="shareOriginalAvatar" class="share-quote-avatar" alt="Author" onerror="this.src='images/default-avatar.png'" />
               <div>
                 <div class="share-quote-author" id="shareOriginalAuthor">Author Name</div>
                 <div class="share-quote-headline" id="shareOriginalHeadline">Headline</div>
@@ -159,18 +228,18 @@
           </div>
 
           <!-- Direct Link & Direct Message Row -->
-          <div style="display:flex;gap:10px;margin-bottom:14px;">
+          <div class="share-actions-row">
             <button type="button" class="btn btn-outline btn-sm" id="copyShareLinkBtn" style="flex:1;">
-              <i class="fa-regular fa-copy"></i> Copy Post Link
+              <i class="fa-regular fa-copy"></i> Copy post link
             </button>
             <button type="button" class="btn btn-outline btn-sm" id="sendDirectMsgBtn" style="flex:1;">
-              <i class="fa-regular fa-paper-plane"></i> Send in Message
+              <i class="fa-regular fa-paper-plane"></i> Send in message
             </button>
           </div>
 
           <!-- Social Share Row -->
           <div>
-            <span style="font-size:11.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Share to other platforms</span>
+            <span class="share-platform-label">Share to other platforms</span>
             <div class="share-social-grid">
               <a href="#" id="shareWhatsappLink" target="_blank" class="social-share-btn whatsapp">
                 <i class="fa-brands fa-whatsapp fa-lg"></i> WhatsApp
