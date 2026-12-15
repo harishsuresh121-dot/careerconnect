@@ -29,20 +29,23 @@
 ### 1. Public Landing Page
 ![CareerConnect landing page](docs/screenshots/01-landing.png)
 
-### 2. Sign In, Google OAuth & 6-Digit OTP Flow
-![Auth and OTP flow](docs/screenshots/02-auth-otp.png)
+### 2. Sign In & Google OAuth (`login.html`)
+![CareerConnect sign in](docs/screenshots/02-login.png)
 
-### 3. Feed, Media Attachments & `@Mentions`
-![Feed and mentions workflow](docs/screenshots/03-feed-mentions.png)
+### 3. Community Feed, Media & `@Mentions` (`feed.html`)
+![CareerConnect feed](docs/screenshots/03-feed.png)
 
-### 4. Network Connections & Direct Messaging
-![Network and messaging workflow](docs/screenshots/04-network-messaging.png)
+### 4. Network Recommendations & Invitations (`network.html`)
+![CareerConnect network](docs/screenshots/04-network.png)
 
-### 5. Regional Job Board (₹ INR) & Profile
-![Jobs and profile workflow](docs/screenshots/05-jobs-inr.png)
+### 5. Regional Job Board in ₹ INR (`jobs.html`)
+![CareerConnect jobs](docs/screenshots/05-jobs.png)
 
-### 6. Serverless Architecture & CI Pipeline
-![Architecture and CI overview](docs/screenshots/06-architecture-workflow.png)
+### 6. Direct Messaging (`messages.html`)
+![CareerConnect messages](docs/screenshots/06-messages.png)
+
+### 7. Member Profile & Skills (`profile.html`)
+![CareerConnect profile](docs/screenshots/07-profile.png)
 
 ---
 
